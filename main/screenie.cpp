@@ -3,6 +3,7 @@
 #include "espbase/boot/network_logger.hpp"
 #include "espbase/boot/ota_rollback_watchdog.hpp"
 #include "espbase/main_loop.hpp"
+#include "halpp/config.hpp"
 #include "screenie_display.hpp"
 #include "screenie_network.hpp"
 #include "screenie_sensors.hpp"
@@ -15,7 +16,7 @@ extern "C" void app_main(void) {
   check_crash_loop();
   system_diagnostic_free_iram_at_boot = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   initialize_network_logger(4096, false);
-  delayed_pm_enable();
+  delayed_pm_enable({.pin_boot = halpp::config::System::PIN_BOOT});
   start_ota_rollback_watchdog(2);
 
   init_screenie_display();

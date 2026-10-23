@@ -2,7 +2,7 @@
 
 namespace halpp::board {
 
-// static_assert(GPIO_NUM_0 == not wired);
+// static_assert(GPIO_NUM_0 == config::System::PIN_BOOT);
 // static_assert(GPIO_NUM_1 == available);
 // static_assert(GPIO_NUM_2 == available);
 // static_assert(GPIO_NUM_3 == available);

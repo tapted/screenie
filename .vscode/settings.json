@@ -17,5 +17,5 @@
     "--compile-commands-dir=c:\\Users\\tapte\\dev\\screenie\\build"
   ],
   "idf.flashType": "UART",
-  "idf.portWin": "COM5"
+  "idf.port": "COM5"
 }
