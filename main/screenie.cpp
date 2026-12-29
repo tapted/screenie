@@ -1,3 +1,5 @@
+#include <driver/gpio.h>
+
 #include "espbase/boot/check_crash_loop.hpp"
 #include "espbase/boot/delayed_pm_enable.hpp"
 #include "espbase/boot/network_logger.hpp"
@@ -14,6 +16,12 @@ static constexpr const char TAG[] = "screenie";
 extern size_t system_diagnostic_free_iram_at_boot;
 
 extern "C" void app_main(void) {
+  if constexpr (halpp::config::Buzzer::PIN_PWM != GPIO_NUM_NC) {
+    gpio_reset_pin(halpp::config::Buzzer::PIN_PWM);
+    gpio_set_level(halpp::config::Buzzer::PIN_PWM, 0);
+    gpio_set_direction(halpp::config::Buzzer::PIN_PWM, GPIO_MODE_OUTPUT);
+  }
+
   check_crash_loop();
   system_diagnostic_free_iram_at_boot = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   initialize_network_logger(4096, false);

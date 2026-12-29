@@ -866,6 +866,34 @@
       margin-bottom: 8px;
     }
 
+    .cap-guide {
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .cap-guide-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .cap-guide-item strong {
+      color: var(--text-primary);
+    }
+
+    .cap-guide-item code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-surface-alt);
+      padding: 0 4px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
     /* Modal Dialog */
     dialog.app-dialog {
       max-width: min(680px, calc(100vw - 32px));
@@ -1175,6 +1203,28 @@
           </table>
         </details>
 
+        <!-- Chip-Wide GPIO & Peripheral Capabilities Guide -->
+        <details class="panel-disclosure">
+          <summary>ESP32-C6 GPIO &amp; Peripheral Capabilities</summary>
+          <div class="cap-guide">
+            <div class="cap-guide-item">
+              <strong>Bidirectional I/O (No Input-Only Pins):</strong> All ESP32-C6 GPIOs (<code>GPIO0</code>–<code>GPIO23</code>) support both input and output at 3.3V logic (NOT 5V tolerant; configurable drive strength 5–40 mA, default 20 mA).
+            </div>
+            <div class="cap-guide-item">
+              <strong>GPIO Matrix (Any Free GPIO):</strong> <code>LEDC PWM</code> (6 ch / 4 timers, low-speed mode only), <code>MCPWM</code> (6 outputs), <code>RMT</code> (2 TX + 2 RX), <code>HP I2C0</code>, <code>SPI2</code>, <code>UART0/1</code>, <code>I2S</code>, <code>TWAI</code> (CAN), and <code>PCNT</code> can route to <em>any</em> available GPIO — including ADC pins like <code>GPIO0</code>–<code>GPIO3</code>.
+            </div>
+            <div class="cap-guide-item">
+              <strong>Analog &amp; Low-Power Domain (<code>GPIO0</code>–<code>GPIO7</code>):</strong> <code>GPIO0</code>–<code>GPIO6</code> are 12-bit SAR ADC inputs (<code>ADC1_CH0</code>–<code>CH6</code>). <code>GPIO0</code>–<code>GPIO7</code> are <code>LP_GPIO0</code>–<code>LP_GPIO7</code> (deep-sleep wake, LP RISC-V core, LP UART on 4/5, LP I2C on 6/7). <code>GPIO0</code>/<code>1</code> also double as <code>XTAL_32K_P/N</code> (unused on this board).
+            </div>
+            <div class="cap-guide-item">
+              <strong>SDIO Slave Group (<code>GPIO18</code>–<code>GPIO23</code>):</strong> Hardware reset defaults these pins to IO_MUX Function 0 (<code>SDIO_CMD/CLK/DATA0–3</code>) in High-Z. Noise/edges on <code>GPIO19</code> (<code>SDIO_CLK</code>) before firmware reconfigures IO_MUX can toggle <code>GPIO20</code> (<code>SDIO_DATA0</code>) (<code>esp-idf#11975</code>). Avoid for glitch-sensitive outputs without a pull-down resistor.
+            </div>
+            <div class="cap-guide-item">
+              <strong>Strapping Pins:</strong> <code>GPIO4</code>, <code>GPIO5</code> (SDIO/JTAG), <code>GPIO8</code> (boot/ROM log), <code>GPIO9</code> (boot mode, internal pull-up at reset), and <code>GPIO15</code> (JTAG). Keep <code>GPIO9</code> HIGH during reset.
+            </div>
+          </div>
+        </details>
+
         <!-- Onboard Modules & Buttons Directory -->
         <details class="panel-disclosure">
           <summary>Onboard Modules, Buttons &amp; Hardware Notes</summary>
@@ -1259,35 +1309,55 @@
         // Underside LEFT header (top -> bottom: 9, 18, 19, 20, 23, 12, 13, RXD, TXD)
         {
           id: "gpio9", silk: "9", gpio: "GPIO9", gpioNum: 9, undersideSide: "left", rowIdx: 0, kind: "gpio",
-          caps: ["PWM", "Boot Strap"],
+          caps: ["PWM", "Boot Strap", "HP GPIO"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "Input (IE=1), internal weak pull-up (WPU=1) · Boot mode strap",
+          ioMux: "Func 1: GPIO9",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM) after boot",
           caution: "Boot strapping pin & wired to onboard BOOT button. Pulling LOW during reset enters USB download mode.",
           hwRole: "Onboard BOOT button (active LOW)",
           defaultAssign: { label: "BOOT Button", group: "System / Onboard", wireColor: "#64748b", symbol: "System::PIN_BOOT", note: "Onboard tactile switch (GPIO9); keep HIGH at boot", active: false }
         },
         {
           id: "gpio18", silk: "18", gpio: "GPIO18", gpioNum: 18, undersideSide: "left", rowIdx: 1, kind: "gpio",
-          caps: ["Safe GPIO", "I2C", "PWM"],
+          caps: ["Safe GPIO", "I2C", "PWM", "SDIO_CMD"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "High-Z (IE=1, no pull) · Func 0 = SDIO_CMD",
+          ioMux: "Func 0: SDIO_CMD · Func 1: GPIO18 · Func 2: FSPICS2",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM, I2S, TWAI)",
           caution: null,
           hwRole: "Free general-purpose GPIO",
           defaultAssign: { label: "I2C SDA", group: "PN532 RFID (I2C 0x24)", wireColor: "#06b6d4", symbol: "I2CConfig::PIN_SDA", note: "400 kHz I2C bus data line (internal pull-up enabled)", active: true }
         },
         {
           id: "gpio19", silk: "19", gpio: "GPIO19", gpioNum: 19, undersideSide: "left", rowIdx: 2, kind: "gpio",
-          caps: ["Safe GPIO", "I2C", "PWM"],
+          caps: ["Safe GPIO", "I2C", "PWM", "SDIO_CLK"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "High-Z (IE=1, no pull) · Func 0 = SDIO_CLK",
+          ioMux: "Func 0: SDIO_CLK · Func 1: GPIO19 · Func 2: FSPICS3",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM, I2S, TWAI)",
           caution: null,
           hwRole: "Free general-purpose GPIO",
           defaultAssign: { label: "I2C SCL", group: "PN532 RFID (I2C 0x24)", wireColor: "#3b82f6", symbol: "I2CConfig::PIN_SCL", note: "400 kHz I2C bus clock line (internal pull-up enabled)", active: true }
         },
         {
           id: "gpio20", silk: "20", gpio: "GPIO20", gpioNum: 20, undersideSide: "left", rowIdx: 3, kind: "gpio",
-          caps: ["Safe GPIO", "PWM"],
-          caution: null,
-          hwRole: "Free general-purpose GPIO",
+          caps: ["GPIO", "PWM", "SDIO_DATA0"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "High-Z (IE=1, no pull) · Func 0 = SDIO_DATA0",
+          ioMux: "Func 0: SDIO_DATA0 · Func 1: GPIO20 · Func 2: FSPICS4",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM, I2S, TWAI)",
+          caution: "Defaults to SDIO_DATA0 at hardware reset; edges/noise on GPIO19 (SDIO_CLK) before firmware switches IO_MUX can toggle GPIO20 (esp-idf#11975). Use a 10 kΩ pull-down for glitch-sensitive loads like buzzers.",
+          hwRole: "General-purpose GPIO (SDIO_DATA0 default)",
           defaultAssign: { label: "Buzzer PWM", group: "Passive Buzzer", wireColor: "#f97316", symbol: "Buzzer::PIN_PWM", note: "LEDC Ch1 / Timer1 PWM tone output", active: true }
         },
         {
           id: "gpio23", silk: "23", gpio: "GPIO23", gpioNum: 23, undersideSide: "left", rowIdx: 4, kind: "gpio",
-          caps: ["Safe GPIO", "RMT", "PWM"],
+          caps: ["Safe GPIO", "RMT", "PWM", "SDIO_DATA3"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "High-Z (IE=1, no pull) · Func 0 = SDIO_DATA3",
+          ioMux: "Func 0: SDIO_DATA3 · Func 1: GPIO23",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM, I2S, TWAI)",
           caution: null,
           hwRole: "Free general-purpose GPIO",
           defaultAssign: { label: "LED Strip Data", group: "SK6812 RGBWW (120)", wireColor: "#a855f7", symbol: "LedStrip::PIN_DATA", note: "RMT GRBW data out (2m @ 60/m); use external 5V PSU + common GND", active: true }
@@ -1295,6 +1365,10 @@
         {
           id: "gpio12", silk: "12", gpio: "GPIO12", gpioNum: 12, undersideSide: "left", rowIdx: 5, kind: "usb",
           caps: ["USB D−", "JTAG"],
+          domain: "HP Digital / USB PHY",
+          resetState: "USB Serial/JTAG D− active at reset (IE=1)",
+          ioMux: "USB_D− · Func 1: GPIO12",
+          matrixNote: "GPIO Matrix capable only if USB Serial/JTAG is disabled (breaks USB-C flashing)",
           caution: "Hardwired to USB Type-C D− (native USB Serial/JTAG). Repurposing disables USB flashing & serial monitor!",
           hwRole: "Native USB D−",
           defaultAssign: { label: "USB D−", group: "USB-C Native", wireColor: "#64748b", symbol: "USB_DM", note: "Reserved for native USB Serial/JTAG over USB-C", active: false }
@@ -1302,20 +1376,32 @@
         {
           id: "gpio13", silk: "13", gpio: "GPIO13", gpioNum: 13, undersideSide: "left", rowIdx: 6, kind: "usb",
           caps: ["USB D+", "JTAG"],
+          domain: "HP Digital / USB PHY",
+          resetState: "USB Serial/JTAG D+ active at reset (IE=1, WPU=1)",
+          ioMux: "USB_D+ · Func 1: GPIO13",
+          matrixNote: "GPIO Matrix capable only if USB Serial/JTAG is disabled (breaks USB-C flashing)",
           caution: "Hardwired to USB Type-C D+ (native USB Serial/JTAG). Repurposing disables USB flashing & serial monitor!",
           hwRole: "Native USB D+",
           defaultAssign: { label: "USB D+", group: "USB-C Native", wireColor: "#64748b", symbol: "USB_DP", note: "Reserved for native USB Serial/JTAG over USB-C", active: false }
         },
         {
           id: "rxd", silk: "RXD", gpio: "GPIO17", gpioNum: 17, undersideSide: "left", rowIdx: 7, kind: "uart",
-          caps: ["U0RXD", "UART0"],
+          caps: ["U0RXD", "UART0", "PWM"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "U0RXD (IE=1, internal weak pull-up WPU=1)",
+          ioMux: "Func 0: U0RXD · Func 1: GPIO17 · Func 2: FSPICS1",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, etc.) if UART0 is unused",
           caution: "Default UART0 Receive (console/bootloader). Usable as GPIO if external UART0 is unused.",
           hwRole: "Hardware UART0 RX",
           defaultAssign: { label: "UART0 RX", group: "System / Onboard", wireColor: "#64748b", symbol: "Usb::PIN_UART_RX", note: "Hardware UART0 receive", active: false }
         },
         {
           id: "txd", silk: "TXD", gpio: "GPIO16", gpioNum: 16, undersideSide: "left", rowIdx: 8, kind: "uart",
-          caps: ["U0TXD", "UART0"],
+          caps: ["U0TXD", "UART0", "PWM"],
+          domain: "HP Digital (VDDPST2)",
+          resetState: "U0TXD (actively outputs ROM boot log at 115200 baud)",
+          ioMux: "Func 0: U0TXD · Func 1: GPIO16 · Func 2: FSPICS0",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, etc.) if UART0 is unused",
           caution: "Default UART0 Transmit (outputs boot ROM messages at startup). Usable if UART0 is unused.",
           hwRole: "Hardware UART0 TX",
           defaultAssign: { label: "UART0 TX", group: "System / Onboard", wireColor: "#64748b", symbol: "Usb::PIN_UART_TX", note: "Hardware UART0 transmit", active: false }
@@ -1324,49 +1410,77 @@
         // Underside RIGHT header (top -> bottom: 5, 4, 3, 2, 1, 0, 3V3, GND, 5V)
         {
           id: "gpio5", silk: "5", gpio: "GPIO5", gpioNum: 5, undersideSide: "right", rowIdx: 0, kind: "shared",
-          caps: ["ADC1_CH5", "LP_GPIO5", "SDIO Strap", "SD MISO"],
+          caps: ["ADC1_CH5", "LP_GPIO5", "PWM", "SDIO Strap", "SD MISO"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · SDIO strapping pin",
+          ioMux: "Func 0: MTDI · Func 1: GPIO5 · Func 2: FSPIWP · LP_UART_TXD · ADC1_CH5",
+          matrixNote: "Full GPIO Matrix + 12-bit ADC + LP Core / Wake (conflicts with TF Card MISO)",
           caution: "Shared with onboard TF/MicroSD card MISO (D0) & SDIO strapping pin. Only repurpose if TF card is unused.",
           hwRole: "Onboard TF Card MISO (SPI2)",
           defaultAssign: { label: "TF Card MISO", group: "System / Onboard", wireColor: "#64748b", symbol: "SdCard::PIN_MISO", note: "Shared onboard SPI2 MISO for MicroSD slot", active: false }
         },
         {
           id: "gpio4", silk: "4", gpio: "GPIO4", gpioNum: 4, undersideSide: "right", rowIdx: 1, kind: "shared",
-          caps: ["ADC1_CH4", "LP_GPIO4", "SDIO Strap", "SD CS"],
+          caps: ["ADC1_CH4", "LP_GPIO4", "PWM", "SDIO Strap", "SD CS"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · SDIO/JTAG strapping pin",
+          ioMux: "Func 0: MTMS · Func 1: GPIO4 · Func 2: FSPIHD · LP_UART_RXD · ADC1_CH4",
+          matrixNote: "Full GPIO Matrix + 12-bit ADC + LP Core / Wake (conflicts with TF Card CS)",
           caution: "Shared with onboard TF/MicroSD CS (SdCard::PIN_CHIP_SELECT) & SDIO strapping! Screenie uses GPIO4 for PN532 RSTPDN — do not insert/use TF card simultaneously.",
           hwRole: "Onboard TF Card CS (shared)",
           defaultAssign: { label: "RFID RSTPDN", group: "PN532 RFID (I2C 0x24)", wireColor: "#eab308", symbol: "Rfid::PIN_RSTPDN", note: "PN532 hardware reset/power-down (shares pin with unused TF Card CS)", active: true }
         },
         {
           id: "gpio3", silk: "3", gpio: "GPIO3", gpioNum: 3, undersideSide: "right", rowIdx: 2, kind: "gpio",
-          caps: ["ADC1_CH3", "LP_GPIO3", "Wake"],
+          caps: ["Safe GPIO", "PWM", "ADC1_CH3", "LP_GPIO3", "Wake"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · Non-strapping",
+          ioMux: "Func 1: GPIO3 · LP_GPIO3 · ADC1_CH3",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM) + 12-bit ADC + Deep-Sleep Wake",
           caution: null,
-          hwRole: "Free ADC / LP-GPIO pin",
+          hwRole: "Free general-purpose GPIO / ADC / LP-GPIO",
           defaultAssign: { label: "RFID IRQ", group: "PN532 RFID (I2C 0x24)", wireColor: "#14b8a6", symbol: "Rfid::PIN_IRQ", note: "PN532 interrupt line (active LOW on card detect)", active: true }
         },
         {
           id: "gpio2", silk: "2", gpio: "GPIO2", gpioNum: 2, undersideSide: "right", rowIdx: 3, kind: "gpio",
-          caps: ["ADC1_CH2", "LP_GPIO2", "Wake"],
+          caps: ["Safe GPIO", "PWM", "ADC1_CH2", "LP_GPIO2", "Wake"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · Non-strapping, non-SDIO",
+          ioMux: "Func 1: GPIO2 · Func 2: FSPIQ · LP_GPIO2 · LP_UART_RTSN · ADC1_CH2",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM) + 12-bit ADC + Deep-Sleep Wake. Great clean PWM/buzzer pin!",
           caution: null,
-          hwRole: "Free ADC / LP-GPIO pin",
-          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+          hwRole: "Free general-purpose GPIO / ADC / LP-GPIO",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (Full PWM/GPIO + 12-bit ADC + Deep-sleep wake)", active: false }
         },
         {
           id: "gpio1", silk: "1", gpio: "GPIO1", gpioNum: 1, undersideSide: "right", rowIdx: 4, kind: "gpio",
-          caps: ["ADC1_CH1", "LP_GPIO1", "Wake"],
+          caps: ["Safe GPIO", "PWM", "ADC1_CH1", "LP_GPIO1", "Wake"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · Non-strapping, non-SDIO",
+          ioMux: "Func 1: GPIO1 · LP_GPIO1 · XTAL_32K_N (unused) · ADC1_CH1",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM) + 12-bit ADC + Deep-Sleep Wake",
           caution: null,
-          hwRole: "Free ADC / LP-GPIO pin",
-          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+          hwRole: "Free general-purpose GPIO / ADC / LP-GPIO",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (Full PWM/GPIO + 12-bit ADC + Deep-sleep wake)", active: false }
         },
         {
           id: "gpio0", silk: "0", gpio: "GPIO0", gpioNum: 0, undersideSide: "right", rowIdx: 5, kind: "gpio",
-          caps: ["ADC1_CH0", "LP_GPIO0", "Wake"],
+          caps: ["Safe GPIO", "PWM", "ADC1_CH0", "LP_GPIO0", "Wake"],
+          domain: "LP + HP (Deep-Sleep Wake)",
+          resetState: "High-Z (IE=1, no pull) · Non-strapping, non-SDIO",
+          ioMux: "Func 1: GPIO0 · LP_GPIO0 · XTAL_32K_P (unused) · ADC1_CH0",
+          matrixNote: "Full GPIO Matrix (LEDC PWM, RMT, I2C, SPI2, UART, MCPWM) + 12-bit ADC + Deep-Sleep Wake",
           caution: null,
-          hwRole: "Free ADC / LP-GPIO pin",
-          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+          hwRole: "Free general-purpose GPIO / ADC / LP-GPIO",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (Full PWM/GPIO + 12-bit ADC + Deep-sleep wake)", active: false }
         },
         {
           id: "v33", silk: "3V3", gpio: "3.3V", gpioNum: null, undersideSide: "right", rowIdx: 6, kind: "power",
           caps: ["Power Out", "LDO 3.3V"],
+          domain: "Power Rail",
+          resetState: "Always on when USB/5V powered",
+          ioMux: null,
+          matrixNote: null,
           caution: "Regulated 3.3V from onboard ME6217C33M5G LDO (J2YY). Keep external load modest (~200-300 mA max headroom).",
           hwRole: "3.3V Regulated Power",
           defaultAssign: { label: "3.3V Rail", group: "Power Rails", wireColor: "#f97316", symbol: "3V3", note: "Powers PN532 RFID VCC (3.3V logic)", active: true }
@@ -1374,6 +1488,10 @@
         {
           id: "gnd", silk: "GND", gpio: "GND", gpioNum: null, undersideSide: "right", rowIdx: 7, kind: "gnd",
           caps: ["Ground"],
+          domain: "Power Rail",
+          resetState: "0V Reference",
+          ioMux: null,
+          matrixNote: null,
           caution: "Common reference ground for ESP32-C6, PN532, buzzer, and external SK6812 5V PSU.",
           hwRole: "System Ground",
           defaultAssign: { label: "Common GND", group: "Power Rails", wireColor: "#1e293b", symbol: "GND", note: "Tie breadboard − rail & external LED PSU GND here", active: true }
@@ -1381,6 +1499,10 @@
         {
           id: "v5", silk: "5V", gpio: "5V", gpioNum: null, undersideSide: "right", rowIdx: 8, kind: "power",
           caps: ["USB VBUS", "5V In/Out"],
+          domain: "Power Rail",
+          resetState: "Direct USB-C VBUS",
+          ioMux: null,
+          matrixNote: null,
           caution: "Direct USB-C VBUS. Do not power from USB and an external 5V supply on this pin simultaneously without protection! For 120 SK6812 LEDs, power strip externally.",
           hwRole: "5V USB VBUS Power",
           defaultAssign: { label: "5V VBUS", group: "Power Rails", wireColor: "#ef4444", symbol: "5V", note: "USB VBUS rail (do not drive full-brightness 120-LED strip from USB)", active: false }
@@ -1388,13 +1510,13 @@
       ];
 
       const INTERNAL_GPIOS = [
-        { gpio: "GPIO6",  peripheral: "LCD MOSI & TF Card CMD (Shared SPI2)", symbol: "SpiBus::PIN_MOSI", notes: "40 MHz write clock to ST7789" },
-        { gpio: "GPIO7",  peripheral: "LCD SCK & TF Card CLK (Shared SPI2)",  symbol: "SpiBus::PIN_SERIAL_CLOCK", notes: "Shared SPI2 clock" },
-        { gpio: "GPIO8",  peripheral: "Onboard WS2812 RGB LED",               symbol: "IndicatorLed::PIN_RGB", notes: "Front side under acrylic diffuser; also boot strapping pin" },
-        { gpio: "GPIO14", peripheral: "1.47\" ST7789 LCD Chip Select (CS)",   symbol: "Display::PIN_CHIP_SELECT", notes: "Active LOW" },
-        { gpio: "GPIO15", peripheral: "1.47\" ST7789 LCD Data/Command (DC)",  symbol: "Display::PIN_DATA_COMMAND", notes: "Also JTAG strapping pin" },
-        { gpio: "GPIO21", peripheral: "1.47\" ST7789 LCD Reset (RST)",        symbol: "Display::PIN_RESET", notes: "Hardware panel reset" },
-        { gpio: "GPIO22", peripheral: "1.47\" ST7789 Backlight PWM (BL)",     symbol: "Display::PIN_BACKLIGHT_PWM", notes: "Drives A2SHB MOSFET; LEDC Ch0 / 20 kHz, default 30%" },
+        { gpio: "GPIO6",  peripheral: "LCD MOSI & TF Card CMD (Shared SPI2)", symbol: "SpiBus::PIN_MOSI", notes: "40 MHz write clock · LP_GPIO6 / ADC1_CH6 / LP_I2C_SDA / MTCK" },
+        { gpio: "GPIO7",  peripheral: "LCD SCK & TF Card CLK (Shared SPI2)",  symbol: "SpiBus::PIN_SERIAL_CLOCK", notes: "Shared SPI2 clock · LP_GPIO7 / LP_I2C_SCL / MTDO" },
+        { gpio: "GPIO8",  peripheral: "Onboard WS2812 RGB LED",               symbol: "IndicatorLed::PIN_RGB", notes: "Front side under acrylic diffuser · Boot/ROM-log strapping pin" },
+        { gpio: "GPIO14", peripheral: "1.47\" ST7789 LCD Chip Select (CS)",   symbol: "Display::PIN_CHIP_SELECT", notes: "Active LOW · HP Digital GPIO" },
+        { gpio: "GPIO15", peripheral: "1.47\" ST7789 LCD Data/Command (DC)",  symbol: "Display::PIN_DATA_COMMAND", notes: "HP Digital GPIO · JTAG strapping pin" },
+        { gpio: "GPIO21", peripheral: "1.47\" ST7789 LCD Reset (RST)",        symbol: "Display::PIN_RESET", notes: "Hardware panel reset · IO_MUX Func 0 = SDIO_DATA1" },
+        { gpio: "GPIO22", peripheral: "1.47\" ST7789 Backlight PWM (BL)",     symbol: "Display::PIN_BACKLIGHT_PWM", notes: "A2SHB MOSFET (LEDC Ch0 @ 20 kHz, 30%) · IO_MUX Func 0 = SDIO_DATA2" },
       ];
 
       const ONBOARD_MODULES = [
@@ -1616,7 +1738,7 @@
       }
 
       function isPinCaution(pin) {
-        return Boolean(pin.caution && (pin.kind === "shared" || pin.kind === "usb" || pin.id === "gpio9"));
+        return Boolean(pin.caution && (pin.kind === "shared" || pin.kind === "usb" || pin.id === "gpio9" || pin.id === "gpio20"));
       }
 
       /* ======================================================================
@@ -2695,12 +2817,16 @@
           </div>
 
           <div class="badge-row">
-            ${pin.caps.map(c => `<span class="badge ${c.includes("Strap") || c.includes("USB") || c.includes("SD ") ? "badge-warn" : "badge-neutral"}">${escapeHtml(c)}</span>`).join("")}
+            ${pin.caps.map(c => `<span class="badge ${c.includes("Strap") || c.includes("USB") || c.includes("SD ") || c === "SDIO_DATA0" ? "badge-warn" : "badge-neutral"}">${escapeHtml(c)}</span>`).join("")}
           </div>
 
           <dl class="spec-grid">
             <dt>Hardware</dt><dd>${escapeHtml(pin.hwRole)}</dd>
             <dt>Breadboard</dt><dd class="mono">${escapeHtml(bb.label)}</dd>
+            ${pin.domain ? `<dt>Domain</dt><dd>${escapeHtml(pin.domain)}</dd>` : ""}
+            ${pin.resetState ? `<dt>Reset State</dt><dd>${escapeHtml(pin.resetState)}</dd>` : ""}
+            ${pin.ioMux ? `<dt>IO_MUX / Alt</dt><dd><code>${escapeHtml(pin.ioMux)}</code></dd>` : ""}
+            ${pin.matrixNote ? `<dt>Peripherals</dt><dd>${escapeHtml(pin.matrixNote)}</dd>` : ""}
             ${assign.symbol ? `<dt>Symbol</dt><dd><code>${escapeHtml(assign.symbol)}</code></dd>` : ""}
           </dl>
 
@@ -2810,6 +2936,7 @@
           const q = state.search.trim().toLowerCase();
           const hay = [
             pin.silk, pin.gpio, pin.hwRole, pin.caution || "",
+            pin.domain || "", pin.resetState || "", pin.ioMux || "", pin.matrixNote || "",
             pin.caps.join(" "), assign.label, assign.group, assign.symbol, assign.note,
             isPinFree(pin) ? "free available" : ""
           ].join(" ").toLowerCase();
@@ -2840,7 +2967,10 @@
         intBody.innerHTML = INTERNAL_GPIOS.map(item => `
           <tr>
             <td class="mono"><strong>${escapeHtml(item.gpio)}</strong></td>
-            <td>${escapeHtml(item.peripheral)}</td>
+            <td>
+              <div>${escapeHtml(item.peripheral)}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(item.notes)}</div>
+            </td>
             <td class="mono" style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(item.symbol)}</td>
           </tr>
         `).join("");
