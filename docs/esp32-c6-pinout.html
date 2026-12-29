@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("screenie-pinout-color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
+  </script>
+  <title>ESP32-C6-LCD-1.47 — Interactive Pinout &amp; Breadboard Wiring</title>
+  <style>
+    :root {
+      /* Raw light & dark color tokens */
+      --bg-app-light: #f4f6f9;
+      --bg-app-dark: #0e1117;
+      --bg-surface-light: #ffffff;
+      --bg-surface-dark: #161b22;
+      --bg-surface-alt-light: #eef2f6;
+      --bg-surface-alt-dark: #1f2631;
+      --bg-canvas-light: #e9edf3;
+      --bg-canvas-dark: #0a0d12;
+      --canvas-grid-light: rgba(15, 23, 42, 0.06);
+      --canvas-grid-dark: rgba(148, 163, 184, 0.08);
+
+      --text-primary-light: #0f172a;
+      --text-primary-dark: #e6edf3;
+      --text-secondary-light: #475569;
+      --text-secondary-dark: #94a3b8;
+      --text-muted-light: #64748b;
+      --text-muted-dark: #7d8590;
+
+      --border-light: #cbd5e1;
+      --border-dark: #2d3542;
+      --border-strong-light: #94a3b8;
+      --border-strong-dark: #475569;
+
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-bg-light: #e0f2fe;
+      --accent-bg-dark: rgba(56, 189, 248, 0.16);
+      --accent-text-light: #0369a1;
+      --accent-text-dark: #7dd3fc;
+
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+      --ok-bg-light: #dcfce7;
+      --ok-bg-dark: rgba(74, 222, 128, 0.15);
+
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --warn-bg-light: #fef3c7;
+      --warn-bg-dark: rgba(251, 191, 36, 0.16);
+
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+      --danger-bg-light: #fee2e2;
+      --danger-bg-dark: rgba(248, 113, 113, 0.16);
+
+      /* Fallback defaults (light) */
+      --bg-app: var(--bg-app-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-surface-alt: var(--bg-surface-alt-light);
+      --bg-canvas: var(--bg-canvas-light);
+      --canvas-grid: var(--canvas-grid-light);
+      --text-primary: var(--text-primary-light);
+      --text-secondary: var(--text-secondary-light);
+      --text-muted: var(--text-muted-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --accent: var(--accent-light);
+      --accent-bg: var(--accent-bg-light);
+      --accent-text: var(--accent-text-light);
+      --ok: var(--ok-light);
+      --ok-bg: var(--ok-bg-light);
+      --warn: var(--warn-light);
+      --warn-bg: var(--warn-bg-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-app: var(--bg-app-dark);
+        --bg-surface: var(--bg-surface-dark);
+        --bg-surface-alt: var(--bg-surface-alt-dark);
+        --bg-canvas: var(--bg-canvas-dark);
+        --canvas-grid: var(--canvas-grid-dark);
+        --text-primary: var(--text-primary-dark);
+        --text-secondary: var(--text-secondary-dark);
+        --text-muted: var(--text-muted-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --accent: var(--accent-dark);
+        --accent-bg: var(--accent-bg-dark);
+        --accent-text: var(--accent-text-dark);
+        --ok: var(--ok-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --warn: var(--warn-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --danger: var(--danger-dark);
+        --danger-bg: var(--danger-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg-app: light-dark(var(--bg-app-light), var(--bg-app-dark));
+        --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+        --bg-surface-alt: light-dark(var(--bg-surface-alt-light), var(--bg-surface-alt-dark));
+        --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+        --canvas-grid: light-dark(var(--canvas-grid-light), var(--canvas-grid-dark));
+        --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+        --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-bg: light-dark(var(--accent-bg-light), var(--accent-bg-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+        scrollbar-color: light-dark(#94a3b8, #475569) transparent;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    /* Theme toggle icon visibility */
+    .theme-icon-light, .theme-icon-dark { display: none; }
+    @media (prefers-color-scheme: light) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-icon-dark { display: inline-flex; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-dark { display: inline-flex; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header & Toolbar */
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #14181f;
+      border: 1.5px solid #475569;
+      display: grid;
+      place-items: center;
+      flex: none;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    [role="toolbar"] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    [role="toolbar"] [role="group"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    [role="toolbar"] [role="separator"] {
+      display: inline-block;
+      inline-size: 1px;
+      block-size: 20px;
+      margin-inline: 4px;
+      border-inline-start: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-inline-size: 30px;
+      min-block-size: 30px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    @media (pointer: coarse) {
+      .btn {
+        min-inline-size: 40px;
+        min-block-size: 40px;
+      }
+    }
+
+    @media (hover: hover) {
+      .btn:hover {
+        background: var(--bg-surface-alt);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    tr[tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn[aria-pressed="true"] {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        filter: brightness(1.08);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1020px) {
+      body { overflow: auto; }
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(520px, 68vh) auto;
+        overflow: visible;
+      }
+    }
+
+    /* Interactive Stage */
+    .stage-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden;
+    }
+
+    .orientation-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .orientation-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .orientation-dot.underside { background: #f59e0b; }
+    .orientation-dot.topside { background: #10b981; }
+
+    .orientation-sub {
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 10;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .stage-hint kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+    }
+
+    .svg-viewport {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      display: block;
+    }
+
+    .svg-viewport.panning {
+      cursor: grabbing;
+    }
+
+    /* SVG Interactive Elements */
+    .pin-hotspot, .module-hotspot, .peripheral-card-svg {
+      cursor: pointer;
+    }
+
+    .pin-hotspot:focus-visible,
+    .module-hotspot:focus-visible {
+      outline: none;
+    }
+
+    .pin-ring-highlight {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 3;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pin-hotspot.is-hovered .pin-ring-highlight,
+    .pin-hotspot.is-selected .pin-ring-highlight,
+    .pin-hotspot:focus-visible .pin-ring-highlight {
+      opacity: 1;
+    }
+
+    .pin-hotspot.is-selected .pin-ring-highlight {
+      stroke: #f59e0b;
+      stroke-width: 3.6;
+    }
+
+    .wire-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .stage-has-focus .wire-group:not(.is-highlighted) {
+      opacity: 0.25;
+    }
+
+    .stage-has-focus .callout-group:not(.is-highlighted) {
+      opacity: 0.32;
+    }
+
+    .stage-has-focus .peripheral-card-svg:not(.is-highlighted) {
+      opacity: 0.35;
+    }
+
+    .module-outline {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 2;
+      rx: 4;
+    }
+
+    @media (hover: hover) {
+      .module-hotspot:hover .module-outline {
+        stroke: #38bdf8;
+        fill: rgba(56, 189, 248, 0.14);
+      }
+    }
+
+    .module-hotspot.is-selected .module-outline,
+    .module-hotspot:focus-visible .module-outline {
+      stroke: #f59e0b;
+      fill: rgba(245, 158, 11, 0.18);
+    }
+
+    /* Sidebar Panel */
+    aside.sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    @media (max-width: 1020px) {
+      aside.sidebar {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        overflow: visible;
+      }
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .panel-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #14181f;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+    .badge-info { background: var(--accent-bg); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+    .badge-neutral { background: var(--bg-surface); color: var(--text-secondary); border-color: var(--border); }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      font-size: 12.5px;
+      margin: 8px 0 0 0;
+    }
+
+    .spec-grid dt {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .spec-grid dd {
+      margin: 0;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .spec-grid code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .caution-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+      font-size: 12px;
+    }
+
+    /* Pin Assignment Form */
+    .assign-form {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12.5px;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      background: var(--swatch-color);
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    /* Search & Filter */
+    search {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .filter-chip {
+      padding: 3px 9px;
+      min-block-size: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Cross-Reference Tables */
+    .xref-section h3 {
+      margin: 10px 0 6px 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .xref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .xref-table th {
+      text-align: left;
+      padding: 6px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .xref-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .xref-table tr:last-child td { border-bottom: 0; }
+
+    .xref-table tbody tr {
+      cursor: pointer;
+    }
+
+    @media (hover: hover) {
+      .xref-table tbody tr:hover {
+        background: var(--bg-surface-alt);
+      }
+    }
+
+    .xref-table tbody tr.is-selected {
+      background: var(--accent-bg);
+    }
+
+    .wire-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      vertical-align: middle;
+      margin-right: 5px;
+      background: var(--wire-color, #94a3b8);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Native Disclosures */
+    details.panel-disclosure {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    details.panel-disclosure > summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.panel-disclosure[open] > summary {
+      margin-bottom: 8px;
+    }
+
+    /* Modal Dialog */
+    dialog.app-dialog {
+      max-width: min(680px, calc(100vw - 32px));
+      width: 100%;
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    dialog.app-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .dialog-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .dialog-body textarea {
+      width: 100%;
+      min-height: 220px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      resize: vertical;
+    }
+
+    .dialog-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dialog-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface-alt);
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .status-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .status-toast {
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+      .btn {
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .btn[aria-pressed="true"] {
+        background: Highlight;
+        color: HighlightText;
+        border-color: ButtonText;
+      }
+    }
+
+    @media print {
+      header.app-header, .stage-hint, .assign-form, search, .status-toast { display: none !important; }
+      body { overflow: visible; height: auto; }
+      .workspace { display: block; overflow: visible; }
+      .stage-container { height: 680px; border: 1px solid #999; background: #fff; }
+      aside.sidebar { border: 0; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-chip" aria-hidden="true">C6</div>
+      <div>
+        <h1>Waveshare ESP32-C6-LCD-1.47 Pinout</h1>
+        <div class="brand-sub">Screenie Hardware Reference &amp; Breadboard Wiring</div>
+      </div>
+    </div>
+
+    <div role="toolbar" focusgroup="toolbar wrap" aria-label="Board view and export controls" aria-controls="board-svg">
+      <div role="group" aria-label="Board side">
+        <button type="button" class="btn" id="btn-side-underside" aria-pressed="true" title="View PCB underside (matches photo, silkscreen visible)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M9 17h6"/></svg>
+          Underside (Photo)
+        </button>
+        <button type="button" class="btn" id="btn-side-top" aria-pressed="false" title="Flip to top / screen-up orientation (mirrored for breadboard wiring)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="12" rx="1"/></svg>
+          Screen Up (Breadboard)
+        </button>
+      </div>
+
+      <span role="separator" aria-orientation="vertical"></span>
+
+      <div role="group" aria-label="Orientation">
+        <button type="button" class="btn" id="btn-rot-ccw" aria-label="Rotate 90 degrees counter-clockwise" title="Rotate 90° CCW">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button type="button" class="btn" id="btn-rot-cw" aria-label="Rotate 90 degrees clockwise" title="Rotate 90° CW (R)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span id="rot-label" class="mono">0°</span>
+        </button>
+      </div>
+
+      <span role="separator" aria-orientation="vertical"></span>
+
+      <div role="group" aria-label="Overlays">
+        <button type="button" class="btn" id="btn-toggle-breadboard" aria-pressed="false" title="Toggle 2.54mm breadboard grid and jumper wires (B)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+          Breadboard
+        </button>
+        <button type="button" class="btn" id="btn-toggle-modules" aria-pressed="true" title="Toggle onboard module callout labels (L)">
+          Modules
+        </button>
+        <button type="button" class="btn" id="btn-toggle-free" aria-pressed="false" title="Highlight only free / unassigned header pins">
+          Free Pins
+        </button>
+      </div>
+
+      <span role="separator" aria-orientation="vertical"></span>
+
+      <div role="group" aria-label="Zoom">
+        <button type="button" class="btn" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out (-)">−</button>
+        <span class="zoom-readout" id="zoom-readout">100%</span>
+        <button type="button" class="btn" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        <button type="button" class="btn" id="btn-zoom-fit" title="Fit diagram to viewport (0)">Fit</button>
+      </div>
+
+      <span role="separator" aria-orientation="vertical"></span>
+
+      <div role="group" aria-label="Export and theme">
+        <button type="button" class="btn" id="btn-export-svg" title="Download current diagram as standalone SVG">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          SVG
+        </button>
+        <button type="button" class="btn" id="btn-open-io" title="Export/Import wiring JSON or copy C++ board.hpp snippet">
+          Config / C++
+        </button>
+        <button type="button" class="btn" id="btn-theme" aria-label="Toggle light or dark theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </span>
+          <span class="theme-icon-dark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="stage-container" aria-label="Interactive PCB pinout diagram">
+      <div class="orientation-banner" id="orientation-banner">
+        <span class="orientation-dot underside" id="orientation-dot"></span>
+        <span id="orientation-text">UNDERSIDE (PCB / Silkscreen)</span>
+        <span class="orientation-sub" id="orientation-sub">Screen facing DOWN — matches photo</span>
+      </div>
+
+      <svg id="board-svg" class="svg-viewport" role="img" aria-label="Interactive Waveshare ESP32-C6-LCD-1.47 board pinout and breadboard wiring diagram" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pcb-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1d222b"/>
+            <stop offset="50%" stop-color="#14181f"/>
+            <stop offset="100%" stop-color="#0f1218"/>
+          </linearGradient>
+          <linearGradient id="metal-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#d4d8de"/>
+            <stop offset="45%" stop-color="#9aa3af"/>
+            <stop offset="100%" stop-color="#6b7280"/>
+          </linearGradient>
+          <linearGradient id="metal-vert" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e2e6ec"/>
+            <stop offset="50%" stop-color="#9ca3af"/>
+            <stop offset="100%" stop-color="#646d7a"/>
+          </linearGradient>
+          <linearGradient id="copper-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="50%" stop-color="#b45309"/>
+            <stop offset="100%" stop-color="#78350f"/>
+          </linearGradient>
+          <linearGradient id="screen-glow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="55%" stop-color="#111c33"/>
+            <stop offset="100%" stop-color="#0b1325"/>
+          </linearGradient>
+          <linearGradient id="rgb-edge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+            <stop offset="50%" stop-color="#a855f7" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.75"/>
+          </linearGradient>
+          <filter id="drop-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.35"/>
+          </filter>
+          <filter id="wire-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.32"/>
+          </filter>
+        </defs>
+        <g id="scene-root"></g>
+      </svg>
+
+      <div class="stage-hint">
+        Scroll to zoom · Drag to pan · Click any pin or module ·
+        <kbd>F</kbd> Flip · <kbd>R</kbd> Rotate · <kbd>B</kbd> Breadboard · <kbd>0</kbd> Fit
+      </div>
+    </main>
+
+    <aside class="sidebar" aria-label="Pin inspector and cross-reference">
+      <div class="sidebar-scroll">
+        <!-- Selected Pin / Module Inspector -->
+        <section class="panel-card" aria-label="Selected item details" id="inspector-panel">
+          <h2>
+            <span>Inspector</span>
+            <span class="mono" id="inspector-pos-tag"></span>
+          </h2>
+          <div id="inspector-content"></div>
+        </section>
+
+        <!-- Search & Filter -->
+        <search>
+          <label for="pin-search" class="sr-only">Filter pins by number, GPIO, or peripheral</label>
+          <input type="search" id="pin-search" class="search-input" placeholder="Search GPIO, label, RFID, ADC, Free, USB…">
+          <div class="filter-chips" role="group" aria-label="Pin category filter" id="filter-chips">
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (18)</button>
+            <button type="button" class="filter-chip" data-filter="assigned" aria-pressed="false">Assigned</button>
+            <button type="button" class="filter-chip" data-filter="free" aria-pressed="false">Free</button>
+            <button type="button" class="filter-chip" data-filter="power" aria-pressed="false">Power</button>
+            <button type="button" class="filter-chip" data-filter="caution" aria-pressed="false">Caution / Shared</button>
+          </div>
+        </search>
+
+        <!-- Header Pin Cross-Reference (updates Left/Right columns to match current flip!) -->
+        <section class="xref-section" aria-label="Header pin cross-reference">
+          <h3>
+            <span id="xref-left-heading">Left Header (Underside)</span>
+            <span class="mono" id="xref-left-bb">Breadboard Col C</span>
+          </h3>
+          <table class="xref-table" id="xref-left-table">
+            <thead>
+              <tr><th>Pin</th><th>GPIO</th><th>Assignment</th><th>Notes</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <h3>
+            <span id="xref-right-heading">Right Header (Underside)</span>
+            <span class="mono" id="xref-right-bb">Breadboard Col H</span>
+          </h3>
+          <table class="xref-table" id="xref-right-table">
+            <thead>
+              <tr><th>Pin</th><th>GPIO</th><th>Assignment</th><th>Notes</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <!-- Internal / Non-Header GPIOs -->
+        <details class="panel-disclosure">
+          <summary>Internal Onboard GPIOs (7 pins — not on headers)</summary>
+          <table class="xref-table" id="internal-table">
+            <thead>
+              <tr><th>GPIO</th><th>Peripheral</th><th>Screenie Symbol</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </details>
+
+        <!-- Onboard Modules & Buttons Directory -->
+        <details class="panel-disclosure">
+          <summary>Onboard Modules, Buttons &amp; Hardware Notes</summary>
+          <table class="xref-table" id="modules-table">
+            <thead>
+              <tr><th>Part</th><th>Function</th><th>Side</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Config Export / Import / C++ Modal -->
+  <dialog id="io-dialog" class="app-dialog" closedby="any" aria-labelledby="io-dialog-title">
+    <div class="dialog-head">
+      <h2 id="io-dialog-title">Pin Assignment Config &amp; C++ Cross-Reference</h2>
+      <button type="button" class="btn" id="btn-close-dialog" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-tabs" role="group" aria-label="Config format">
+        <button type="button" class="btn" id="tab-json" aria-pressed="true">Wiring JSON (Editable)</button>
+        <button type="button" class="btn" id="tab-cpp" aria-pressed="false">C++ board.hpp Snippet</button>
+        <button type="button" class="btn" id="tab-md" aria-pressed="false">Markdown Wiring Table</button>
+      </div>
+      <label for="io-textarea" class="sr-only">Configuration content</label>
+      <textarea id="io-textarea" spellcheck="false"></textarea>
+      <div id="io-help" style="font-size: 12px; color: var(--text-secondary);"></div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-danger" id="btn-reset-defaults">Reset to Screenie Defaults</button>
+      <button type="button" class="btn" id="btn-apply-json">Apply JSON</button>
+      <button type="button" class="btn btn-primary" id="btn-copy-io">Copy to Clipboard</button>
+    </div>
+  </dialog>
+
+  <p role="status" class="status-toast" id="status-toast"></p>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. HARDWARE MODEL — Waveshare ESP32-C6-LCD-1.47 + Screenie Defaults
+         Exact physical geometry:
+         - PCB: 20.32 mm × 36.37 mm (203.2 × 363.7 SVG units @ 10 units/mm)
+         - Header pitch: 2.54 mm (25.4 SVG units)
+         - Header row spacing: 17.78 mm (7 × 2.54 mm = 177.8 units, x = ±88.9)
+           On a standard breadboard: Col C (-88.9) and Col H (+88.9),
+           leaving A, B on the left and I, J on the right!
+         - Pin Y positions (index 0..8, top=Antenna C3 → bottom=USB-C):
+           y = -127 + idx * 25.4  (matches breadboard rows 3..11)
+         ====================================================================== */
+
+      const PITCH = 25.4;
+      const PIN_Y_START = -127.0; // Row 3 on breadboard
+      const HEADER_X = 88.9;      // ±3.5 pitches = ±17.78/2 mm
+      const STORAGE_KEY = "screenie-esp32c6-pinout-v1";
+
+      const WIRE_PALETTE = [
+        { name: "Cyan",   hex: "#06b6d4" },
+        { name: "Blue",   hex: "#3b82f6" },
+        { name: "Teal",   hex: "#14b8a6" },
+        { name: "Green",  hex: "#22c55e" },
+        { name: "Yellow", hex: "#eab308" },
+        { name: "Orange", hex: "#f97316" },
+        { name: "Red",    hex: "#ef4444" },
+        { name: "Pink",   hex: "#ec4899" },
+        { name: "Purple", hex: "#a855f7" },
+        { name: "White",  hex: "#e2e8f0" },
+        { name: "Grey",   hex: "#64748b" },
+        { name: "Black",  hex: "#1e293b" },
+      ];
+
+      /**
+       * Base hardware definitions for all 18 header pins.
+       * `undersideSide`: "left" or "right" when viewing the UNDERSIDE (matches photo, antenna up, USB-C down).
+       * `rowIdx`: 0 (top, nearest antenna) to 8 (bottom, nearest buttons/USB-C).
+       */
+      const HEADER_PINS = [
+        // Underside LEFT header (top -> bottom: 9, 18, 19, 20, 23, 12, 13, RXD, TXD)
+        {
+          id: "gpio9", silk: "9", gpio: "GPIO9", gpioNum: 9, undersideSide: "left", rowIdx: 0, kind: "gpio",
+          caps: ["PWM", "Boot Strap"],
+          caution: "Boot strapping pin & wired to onboard BOOT button. Pulling LOW during reset enters USB download mode.",
+          hwRole: "Onboard BOOT button (active LOW)",
+          defaultAssign: { label: "BOOT Button", group: "System / Onboard", wireColor: "#64748b", symbol: "System::PIN_BOOT", note: "Onboard tactile switch (GPIO9); keep HIGH at boot", active: false }
+        },
+        {
+          id: "gpio18", silk: "18", gpio: "GPIO18", gpioNum: 18, undersideSide: "left", rowIdx: 1, kind: "gpio",
+          caps: ["Safe GPIO", "I2C", "PWM"],
+          caution: null,
+          hwRole: "Free general-purpose GPIO",
+          defaultAssign: { label: "I2C SDA", group: "PN532 RFID (I2C 0x24)", wireColor: "#06b6d4", symbol: "I2CConfig::PIN_SDA", note: "400 kHz I2C bus data line (internal pull-up enabled)", active: true }
+        },
+        {
+          id: "gpio19", silk: "19", gpio: "GPIO19", gpioNum: 19, undersideSide: "left", rowIdx: 2, kind: "gpio",
+          caps: ["Safe GPIO", "I2C", "PWM"],
+          caution: null,
+          hwRole: "Free general-purpose GPIO",
+          defaultAssign: { label: "I2C SCL", group: "PN532 RFID (I2C 0x24)", wireColor: "#3b82f6", symbol: "I2CConfig::PIN_SCL", note: "400 kHz I2C bus clock line (internal pull-up enabled)", active: true }
+        },
+        {
+          id: "gpio20", silk: "20", gpio: "GPIO20", gpioNum: 20, undersideSide: "left", rowIdx: 3, kind: "gpio",
+          caps: ["Safe GPIO", "PWM"],
+          caution: null,
+          hwRole: "Free general-purpose GPIO",
+          defaultAssign: { label: "Buzzer PWM", group: "Passive Buzzer", wireColor: "#f97316", symbol: "Buzzer::PIN_PWM", note: "LEDC Ch1 / Timer1 PWM tone output", active: true }
+        },
+        {
+          id: "gpio23", silk: "23", gpio: "GPIO23", gpioNum: 23, undersideSide: "left", rowIdx: 4, kind: "gpio",
+          caps: ["Safe GPIO", "RMT", "PWM"],
+          caution: null,
+          hwRole: "Free general-purpose GPIO",
+          defaultAssign: { label: "LED Strip Data", group: "SK6812 RGBWW (120)", wireColor: "#a855f7", symbol: "LedStrip::PIN_DATA", note: "RMT GRBW data out (2m @ 60/m); use external 5V PSU + common GND", active: true }
+        },
+        {
+          id: "gpio12", silk: "12", gpio: "GPIO12", gpioNum: 12, undersideSide: "left", rowIdx: 5, kind: "usb",
+          caps: ["USB D−", "JTAG"],
+          caution: "Hardwired to USB Type-C D− (native USB Serial/JTAG). Repurposing disables USB flashing & serial monitor!",
+          hwRole: "Native USB D−",
+          defaultAssign: { label: "USB D−", group: "USB-C Native", wireColor: "#64748b", symbol: "USB_DM", note: "Reserved for native USB Serial/JTAG over USB-C", active: false }
+        },
+        {
+          id: "gpio13", silk: "13", gpio: "GPIO13", gpioNum: 13, undersideSide: "left", rowIdx: 6, kind: "usb",
+          caps: ["USB D+", "JTAG"],
+          caution: "Hardwired to USB Type-C D+ (native USB Serial/JTAG). Repurposing disables USB flashing & serial monitor!",
+          hwRole: "Native USB D+",
+          defaultAssign: { label: "USB D+", group: "USB-C Native", wireColor: "#64748b", symbol: "USB_DP", note: "Reserved for native USB Serial/JTAG over USB-C", active: false }
+        },
+        {
+          id: "rxd", silk: "RXD", gpio: "GPIO17", gpioNum: 17, undersideSide: "left", rowIdx: 7, kind: "uart",
+          caps: ["U0RXD", "UART0"],
+          caution: "Default UART0 Receive (console/bootloader). Usable as GPIO if external UART0 is unused.",
+          hwRole: "Hardware UART0 RX",
+          defaultAssign: { label: "UART0 RX", group: "System / Onboard", wireColor: "#64748b", symbol: "Usb::PIN_UART_RX", note: "Hardware UART0 receive", active: false }
+        },
+        {
+          id: "txd", silk: "TXD", gpio: "GPIO16", gpioNum: 16, undersideSide: "left", rowIdx: 8, kind: "uart",
+          caps: ["U0TXD", "UART0"],
+          caution: "Default UART0 Transmit (outputs boot ROM messages at startup). Usable if UART0 is unused.",
+          hwRole: "Hardware UART0 TX",
+          defaultAssign: { label: "UART0 TX", group: "System / Onboard", wireColor: "#64748b", symbol: "Usb::PIN_UART_TX", note: "Hardware UART0 transmit", active: false }
+        },
+
+        // Underside RIGHT header (top -> bottom: 5, 4, 3, 2, 1, 0, 3V3, GND, 5V)
+        {
+          id: "gpio5", silk: "5", gpio: "GPIO5", gpioNum: 5, undersideSide: "right", rowIdx: 0, kind: "shared",
+          caps: ["ADC1_CH5", "LP_GPIO5", "SDIO Strap", "SD MISO"],
+          caution: "Shared with onboard TF/MicroSD card MISO (D0) & SDIO strapping pin. Only repurpose if TF card is unused.",
+          hwRole: "Onboard TF Card MISO (SPI2)",
+          defaultAssign: { label: "TF Card MISO", group: "System / Onboard", wireColor: "#64748b", symbol: "SdCard::PIN_MISO", note: "Shared onboard SPI2 MISO for MicroSD slot", active: false }
+        },
+        {
+          id: "gpio4", silk: "4", gpio: "GPIO4", gpioNum: 4, undersideSide: "right", rowIdx: 1, kind: "shared",
+          caps: ["ADC1_CH4", "LP_GPIO4", "SDIO Strap", "SD CS"],
+          caution: "Shared with onboard TF/MicroSD CS (SdCard::PIN_CHIP_SELECT) & SDIO strapping! Screenie uses GPIO4 for PN532 RSTPDN — do not insert/use TF card simultaneously.",
+          hwRole: "Onboard TF Card CS (shared)",
+          defaultAssign: { label: "RFID RSTPDN", group: "PN532 RFID (I2C 0x24)", wireColor: "#eab308", symbol: "Rfid::PIN_RSTPDN", note: "PN532 hardware reset/power-down (shares pin with unused TF Card CS)", active: true }
+        },
+        {
+          id: "gpio3", silk: "3", gpio: "GPIO3", gpioNum: 3, undersideSide: "right", rowIdx: 2, kind: "gpio",
+          caps: ["ADC1_CH3", "LP_GPIO3", "Wake"],
+          caution: null,
+          hwRole: "Free ADC / LP-GPIO pin",
+          defaultAssign: { label: "RFID IRQ", group: "PN532 RFID (I2C 0x24)", wireColor: "#14b8a6", symbol: "Rfid::PIN_IRQ", note: "PN532 interrupt line (active LOW on card detect)", active: true }
+        },
+        {
+          id: "gpio2", silk: "2", gpio: "GPIO2", gpioNum: 2, undersideSide: "right", rowIdx: 3, kind: "gpio",
+          caps: ["ADC1_CH2", "LP_GPIO2", "Wake"],
+          caution: null,
+          hwRole: "Free ADC / LP-GPIO pin",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+        },
+        {
+          id: "gpio1", silk: "1", gpio: "GPIO1", gpioNum: 1, undersideSide: "right", rowIdx: 4, kind: "gpio",
+          caps: ["ADC1_CH1", "LP_GPIO1", "Wake"],
+          caution: null,
+          hwRole: "Free ADC / LP-GPIO pin",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+        },
+        {
+          id: "gpio0", silk: "0", gpio: "GPIO0", gpioNum: 0, undersideSide: "right", rowIdx: 5, kind: "gpio",
+          caps: ["ADC1_CH0", "LP_GPIO0", "Wake"],
+          caution: null,
+          hwRole: "Free ADC / LP-GPIO pin",
+          defaultAssign: { label: "", group: "", wireColor: "#22c55e", symbol: "", note: "Available (12-bit ADC + Deep-sleep wake capable)", active: false }
+        },
+        {
+          id: "v33", silk: "3V3", gpio: "3.3V", gpioNum: null, undersideSide: "right", rowIdx: 6, kind: "power",
+          caps: ["Power Out", "LDO 3.3V"],
+          caution: "Regulated 3.3V from onboard ME6217C33M5G LDO (J2YY). Keep external load modest (~200-300 mA max headroom).",
+          hwRole: "3.3V Regulated Power",
+          defaultAssign: { label: "3.3V Rail", group: "Power Rails", wireColor: "#f97316", symbol: "3V3", note: "Powers PN532 RFID VCC (3.3V logic)", active: true }
+        },
+        {
+          id: "gnd", silk: "GND", gpio: "GND", gpioNum: null, undersideSide: "right", rowIdx: 7, kind: "gnd",
+          caps: ["Ground"],
+          caution: "Common reference ground for ESP32-C6, PN532, buzzer, and external SK6812 5V PSU.",
+          hwRole: "System Ground",
+          defaultAssign: { label: "Common GND", group: "Power Rails", wireColor: "#1e293b", symbol: "GND", note: "Tie breadboard − rail & external LED PSU GND here", active: true }
+        },
+        {
+          id: "v5", silk: "5V", gpio: "5V", gpioNum: null, undersideSide: "right", rowIdx: 8, kind: "power",
+          caps: ["USB VBUS", "5V In/Out"],
+          caution: "Direct USB-C VBUS. Do not power from USB and an external 5V supply on this pin simultaneously without protection! For 120 SK6812 LEDs, power strip externally.",
+          hwRole: "5V USB VBUS Power",
+          defaultAssign: { label: "5V VBUS", group: "Power Rails", wireColor: "#ef4444", symbol: "5V", note: "USB VBUS rail (do not drive full-brightness 120-LED strip from USB)", active: false }
+        },
+      ];
+
+      const INTERNAL_GPIOS = [
+        { gpio: "GPIO6",  peripheral: "LCD MOSI & TF Card CMD (Shared SPI2)", symbol: "SpiBus::PIN_MOSI", notes: "40 MHz write clock to ST7789" },
+        { gpio: "GPIO7",  peripheral: "LCD SCK & TF Card CLK (Shared SPI2)",  symbol: "SpiBus::PIN_SERIAL_CLOCK", notes: "Shared SPI2 clock" },
+        { gpio: "GPIO8",  peripheral: "Onboard WS2812 RGB LED",               symbol: "IndicatorLed::PIN_RGB", notes: "Front side under acrylic diffuser; also boot strapping pin" },
+        { gpio: "GPIO14", peripheral: "1.47\" ST7789 LCD Chip Select (CS)",   symbol: "Display::PIN_CHIP_SELECT", notes: "Active LOW" },
+        { gpio: "GPIO15", peripheral: "1.47\" ST7789 LCD Data/Command (DC)",  symbol: "Display::PIN_DATA_COMMAND", notes: "Also JTAG strapping pin" },
+        { gpio: "GPIO21", peripheral: "1.47\" ST7789 LCD Reset (RST)",        symbol: "Display::PIN_RESET", notes: "Hardware panel reset" },
+        { gpio: "GPIO22", peripheral: "1.47\" ST7789 Backlight PWM (BL)",     symbol: "Display::PIN_BACKLIGHT_PWM", notes: "Drives A2SHB MOSFET; LEDC Ch0 / 20 kHz, default 30%" },
+      ];
+
+      const ONBOARD_MODULES = [
+        {
+          id: "mod-antenna", name: "C3 Ceramic Antenna", side: "Underside (Top)", short: "2.4 GHz Antenna",
+          summary: "Onboard 2.4 GHz ceramic chip antenna (marked C3) for Wi-Fi 6 (802.11ax), Bluetooth 5 LE, Zigbee 3.0 & Thread.",
+          details: [
+            ["Orientation Cue", "Always at the TOP end, opposite USB-C"],
+            ["Placement Tip", "Keep metal / jumper wires clear of the red ceramic antenna to avoid attenuating Wi-Fi signal"]
+          ]
+        },
+        {
+          id: "mod-mcu", name: "ESP32-C6FH4 SoC", side: "Underside (Upper-Center)", short: "ESP32-C6 MCU",
+          summary: "Espressif ESP32-C6FH4 QFN40 microcontroller: 160 MHz 32-bit RISC-V HP core + 20 MHz LP core, 4 MB in-package Flash, 512 KB HP SRAM.",
+          details: [
+            ["Package", "QFN40 (4 MB embedded Flash, no PSRAM)"],
+            ["Wireless", "2.4 GHz Wi-Fi 6, BLE 5.0, IEEE 802.15.4"],
+            ["IO Voltage", "3.3V logic (NOT 5V tolerant!)"]
+          ]
+        },
+        {
+          id: "mod-xtal", name: "40.000 MHz Crystal", side: "Underside (Right of MCU)", short: "40 MHz XTAL",
+          summary: "Primary 40 MHz reference quartz crystal oscillator for the ESP32-C6 main clock and RF PLL.",
+          details: [
+            ["Marking", "40.000"],
+            ["Location", "Next to GPIO3/GPIO4 side of MCU"]
+          ]
+        },
+        {
+          id: "mod-mosfet", name: "A2SHB MOSFET (SI2302)", side: "Underside (Left of MCU)", short: "BL MOSFET",
+          summary: "N-channel SOT-23 MOSFET (marking A2SHB / SI2302) switching the ST7789 LCD LED backlight via PWM.",
+          details: [
+            ["Control Pin", "GPIO22 (Display::PIN_BACKLIGHT_PWM)"],
+            ["Screenie Config", "LEDC Ch0 / Timer0 @ 20 kHz, default 30%"]
+          ]
+        },
+        {
+          id: "mod-ldo", name: "J2YY 3.3V LDO Regulator", side: "Underside (Center-Right)", short: "3.3V LDO",
+          summary: "ME6217C33M5G (SOT-23-5, marking J2YY) low-dropout regulator converting 5V USB VBUS to 3.3V system power.",
+          details: [
+            ["Input / Output", "5V (USB VBUS) → 3.3V (3V3 pin & MCU)"],
+            ["Location", "Right of Waveshare logo, near GPIO0/3V3 pins"]
+          ]
+        },
+        {
+          id: "mod-tf", name: "MicroSD / TF Card Slot", side: "Underside (Lower-Center)", short: "TF Card Slot",
+          summary: "Push-push MicroSD card slot sharing the SPI2 bus with the ST7789 display.",
+          details: [
+            ["Insertion Side", "Left edge in Underside view → Right edge in Screen-Up view"],
+            ["SPI Pins", "CS=GPIO4, MISO=GPIO5, MOSI=GPIO6, CLK=GPIO7"],
+            ["Screenie Conflict", "GPIO4 is assigned to PN532 RFID RSTPDN — leave TF slot empty when RFID is wired!"]
+          ]
+        },
+        {
+          id: "mod-rst", name: "RST Tactile Button", side: "Side Edge (Bottom-Left Underside / Bottom-Right Screen-Up)", short: "RST",
+          summary: "Side-actuated hardware Reset switch tied to ESP32-C6 CHIP_EN.",
+          details: [
+            ["Underside Position", "Bottom-left edge (below TXD pin)"],
+            ["Screen-Up Position", "Bottom-right edge (right of USB-C)"],
+            ["Flash Recovery", "Hold BOOT, tap RST, release BOOT to force USB download mode"]
+          ]
+        },
+        {
+          id: "mod-boot", name: "BOOT Tactile Button", side: "Side Edge (Bottom-Right Underside / Bottom-Left Screen-Up)", short: "BOOT (GPIO9)",
+          summary: "Side-actuated Boot/User switch pulling GPIO9 LOW when pressed.",
+          details: [
+            ["Pin", "GPIO9 (System::PIN_BOOT)"],
+            ["Underside Position", "Bottom-right edge (below 5V pin)"],
+            ["Screen-Up Position", "Bottom-left edge (left of USB-C)"]
+          ]
+        },
+        {
+          id: "mod-usb", name: "USB Type-C Connector", side: "Bottom Edge", short: "USB-C",
+          summary: "Provides 5V VBUS power and direct native USB Serial/JTAG to ESP32-C6 (no external USB-UART bridge chip).",
+          details: [
+            ["Data Lines", "GPIO12 (USB D−) & GPIO13 (USB D+)"],
+            ["Power", "5V VBUS connected to 5V header pin & 3.3V LDO"]
+          ]
+        },
+        {
+          id: "mod-lcd", name: "1.47\" IPS Display (ST7789)", side: "Top / Front Side", short: "ST7789 LCD",
+          summary: "1.47-inch 172×320 rounded-corner IPS TFT panel driven by ST7789 over 40 MHz SPI2 (X_GAP=34, BGR, inverted colors).",
+          details: [
+            ["SPI Bus", "MOSI=GPIO6, SCK=GPIO7 (40 MHz write)"],
+            ["Control Pins", "CS=GPIO14, DC=GPIO15, RST=GPIO21, BL=GPIO22"],
+            ["LVGL", "Double-buffered, 1/10 screen buffer fraction"]
+          ]
+        },
+        {
+          id: "mod-rgb", name: "Onboard WS2812 RGB LED", side: "Top / Front Side (Under LCD Acrylic)", short: "RGB LED (GPIO8)",
+          summary: "Addressable WS2812 indicator LED mounted beneath the transparent acrylic sandwich diffuser layer.",
+          details: [
+            ["Control Pin", "GPIO8 (IndicatorLed::PIN_RGB, RGB order)"],
+            ["Note", "Separate from the external 120-LED SK6812 strip on GPIO23"]
+          ]
+        },
+      ];
+
+      /* ======================================================================
+         2. APPLICATION STATE & PERSISTENCE
+         ====================================================================== */
+
+      function createDefaultAssignments() {
+        const map = {};
+        for (const pin of HEADER_PINS) {
+          map[pin.id] = { ...pin.defaultAssign };
+        }
+        return map;
+      }
+
+      function loadAssignments() {
+        const defaults = createDefaultAssignments();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          for (const pin of HEADER_PINS) {
+            if (parsed && parsed[pin.id] && typeof parsed[pin.id] === "object") {
+              defaults[pin.id] = { ...defaults[pin.id], ...parsed[pin.id] };
+            }
+          }
+        } catch {}
+        return defaults;
+      }
+
+      function saveAssignments() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.assignments));
+        } catch {}
+      }
+
+      const state = {
+        side: "underside",        // "underside" | "top"
+        rotation: 0,              // 0 | 90 | 180 | 270
+        showBreadboard: false,    // auto-enabled on switching to top if untouched, always toggleable
+        userToggledBB: false,
+        showModules: true,
+        highlightFreeOnly: false,
+        selectedType: "pin",      // "pin" | "module" | null
+        selectedId: "gpio18",
+        hoveredId: null,
+        hoveredGroup: null,
+        filter: "all",
+        search: "",
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        assignments: loadAssignments(),
+        ioTab: "json",
+      };
+
+      /* ======================================================================
+         3. DOM REFERENCES & UTILITIES
+         ====================================================================== */
+
+      const svgEl = document.getElementById("board-svg");
+      const sceneRoot = document.getElementById("scene-root");
+      const statusToast = document.getElementById("status-toast");
+      const ioDialog = document.getElementById("io-dialog");
+      const ioTextarea = document.getElementById("io-textarea");
+      const ioHelp = document.getElementById("io-help");
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      let toastTimer = null;
+
+      function notify(msg) {
+        statusToast.textContent = msg;
+        statusToast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => statusToast.classList.remove("is-visible"), 2600);
+      }
+
+      function svgNode(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+        }
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /** Effective visual side ("left" | "right") in the CURRENT flip state (before rotation). */
+      function effectiveSide(pin) {
+        if (state.side === "underside") return pin.undersideSide;
+        return pin.undersideSide === "left" ? "right" : "left";
+      }
+
+      function pinX(pin) {
+        return effectiveSide(pin) === "left" ? -HEADER_X : HEADER_X;
+      }
+
+      function pinY(pin) {
+        return PIN_Y_START + pin.rowIdx * PITCH;
+      }
+
+      function breadboardLocation(pin) {
+        const col = effectiveSide(pin) === "left" ? "C" : "H";
+        const freeCols = effectiveSide(pin) === "left" ? "A, B" : "I, J";
+        const row = pin.rowIdx + 3;
+        return { col, freeCols, row, label: `Row ${row} · Col ${col} (tie: ${freeCols})` };
+      }
+
+      function isPinFree(pin) {
+        const a = state.assignments[pin.id];
+        return pin.kind === "gpio" && (!a || (!a.active && !a.label.trim()));
+      }
+
+      function isPinAssigned(pin) {
+        const a = state.assignments[pin.id];
+        return Boolean(a && a.active && a.label.trim());
+      }
+
+      function isPinCaution(pin) {
+        return Boolean(pin.caution && (pin.kind === "shared" || pin.kind === "usb" || pin.id === "gpio9"));
+      }
+
+      /* ======================================================================
+         4. VIEWBOX / ZOOM / PAN ENGINE
+         ====================================================================== */
+
+      function getSceneBounds() {
+        const wide = state.showBreadboard ? 1280 : 1040;
+        const tall = state.showBreadboard ? 580 : 510;
+        if (state.rotation === 90 || state.rotation === 270) {
+          return { w: tall + 140, h: wide - 80 };
+        }
+        return { w: wide, h: tall };
+      }
+
+      function updateViewBox() {
+        const rect = svgEl.getBoundingClientRect();
+        const aspect = rect.width > 0 && rect.height > 0 ? rect.width / rect.height : 1.6;
+        const base = getSceneBounds();
+        let vbW, vbH;
+        if (aspect > base.w / base.h) {
+          vbH = base.h / state.zoom;
+          vbW = vbH * aspect;
+        } else {
+          vbW = base.w / state.zoom;
+          vbH = vbW / aspect;
+        }
+        const x = state.panX - vbW / 2;
+        const y = state.panY - vbH / 2;
+        svgEl.setAttribute("viewBox", `${x.toFixed(2)} ${y.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`);
+        document.getElementById("zoom-readout").textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function fitView() {
+        state.zoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        updateViewBox();
+      }
+
+      function zoomAt(factor, clientX = null, clientY = null) {
+        const prevZoom = state.zoom;
+        const nextZoom = Math.min(5, Math.max(0.4, prevZoom * factor));
+        if (Math.abs(nextZoom - prevZoom) < 0.0001) return;
+
+        if (clientX !== null && clientY !== null) {
+          const pt = clientToSvg(clientX, clientY);
+          const scale = prevZoom / nextZoom;
+          state.panX = pt.x - (pt.x - state.panX) * scale;
+          state.panY = pt.y - (pt.y - state.panY) * scale;
+        }
+        state.zoom = nextZoom;
+        updateViewBox();
+      }
+
+      function clientToSvg(clientX, clientY) {
+        const ctm = svgEl.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const pt = svgEl.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        return pt.matrixTransform(ctm.inverse());
+      }
+
+      /* ======================================================================
+         5. SVG RENDERER — PCB, BREADBOARD, WIRES, CALLOUTS, PERIPHERALS
+         ====================================================================== */
+
+      function renderScene() {
+        sceneRoot.innerHTML = "";
+        const isDark = getEffectiveColorScheme() === "dark";
+        const uiInk = isDark ? "#e2e8f0" : "#0f172a";
+        const uiSub = isDark ? "#94a3b8" : "#475569";
+        const cardFill = isDark ? "#161b22" : "#ffffff";
+        const cardStroke = isDark ? "#334155" : "#cbd5e1";
+
+        // Outer rotation transform so the entire board + breadboard + callouts rotate together,
+        // while text inside callouts/badges can be counter-rotated when upside down (180°) if desired.
+        const rotGroup = svgNode("g", {
+          transform: `rotate(${state.rotation})`,
+          id: "rotated-board-assembly",
+        });
+        sceneRoot.appendChild(rotGroup);
+
+        // 1) Optional Breadboard Underlay (centered beneath PCB)
+        if (state.showBreadboard) {
+          rotGroup.appendChild(renderBreadboard(isDark));
+        }
+
+        // 2) PCB Assembly (Underside OR Top/Screen-Up)
+        const pcbGroup = svgNode("g", { filter: "url(#drop-shadow)" });
+        if (state.side === "underside") {
+          renderPcbUnderside(pcbGroup);
+        } else {
+          renderPcbTopSide(pcbGroup);
+        }
+        rotGroup.appendChild(pcbGroup);
+
+        // 3) Header Pins (always rendered on top for crisp selection/alignment)
+        const pinsLayer = svgNode("g", { id: "pins-layer" });
+        for (const pin of HEADER_PINS) {
+          pinsLayer.appendChild(renderHeaderPin(pin));
+        }
+        rotGroup.appendChild(pinsLayer);
+
+        // 4) Module Callout Labels (optional toggle)
+        if (state.showModules) {
+          rotGroup.appendChild(renderModuleCallouts(isDark));
+        }
+
+        // 5) Pinout Callout Tags OR Breadboard Jumper Wires + Peripheral Cards
+        if (state.showBreadboard) {
+          rotGroup.appendChild(renderBreadboardWiring(isDark, uiInk, uiSub, cardFill, cardStroke));
+        } else {
+          rotGroup.appendChild(renderPinCallouts(isDark, uiInk, uiSub, cardFill, cardStroke));
+        }
+
+        applyHighlightStates();
+        updateViewBox();
+      }
+
+      function renderBreadboard(isDark) {
+        const g = svgNode("g", { id: "breadboard-layer" });
+        const bbW = 500;
+        const bbH = 444;
+        const bbX = -bbW / 2;
+        const bbY = -206;
+
+        // Board body
+        g.appendChild(svgNode("rect", {
+          x: bbX, y: bbY, width: bbW, height: bbH, rx: 10,
+          fill: isDark ? "#d8dee6" : "#f4f2ec",
+          stroke: isDark ? "#64748b" : "#b5b0a2",
+          "stroke-width": 2,
+        }));
+
+        // Power rail stripes (left: − blue, + red | right: − blue, + red)
+        const railLines = [
+          { x: -234, color: "#2563eb" },
+          { x: -182, color: "#dc2626" },
+          { x: 182,  color: "#2563eb" },
+          { x: 234,  color: "#dc2626" },
+        ];
+        for (const r of railLines) {
+          g.appendChild(svgNode("line", {
+            x1: r.x, y1: bbY + 18, x2: r.x, y2: bbY + bbH - 18,
+            stroke: r.color, "stroke-width": 2.4, "stroke-opacity": 0.85,
+          }));
+        }
+
+        // Rail polarity labels
+        const railLabels = [
+          { x: -221.4, txt: "−", color: "#2563eb" },
+          { x: -196.0, txt: "+", color: "#dc2626" },
+          { x: 196.0,  txt: "−", color: "#2563eb" },
+          { x: 221.4,  txt: "+", color: "#dc2626" },
+        ];
+        for (const rl of railLabels) {
+          for (const ly of [bbY + 13, bbY + bbH - 5]) {
+            g.appendChild(svgNode("text", {
+              x: rl.x, y: ly, "text-anchor": "middle",
+              fill: rl.color, "font-size": 12, "font-weight": 800, "font-family": "var(--font-mono)",
+            }, rl.txt));
+          }
+        }
+
+        // Center DIP trench
+        g.appendChild(svgNode("rect", {
+          x: -24, y: bbY + 6, width: 48, height: bbH - 12, rx: 4,
+          fill: isDark ? "#c3cad4" : "#e3dfd5",
+          stroke: isDark ? "#94a3b8" : "#c7c2b6",
+          "stroke-width": 1,
+        }));
+
+        // Column headers A-E and F-J
+        const cols = [
+          { lbl: "A", x: -5.5 * PITCH },
+          { lbl: "B", x: -4.5 * PITCH },
+          { lbl: "C", x: -3.5 * PITCH },
+          { lbl: "D", x: -2.5 * PITCH },
+          { lbl: "E", x: -1.5 * PITCH },
+          { lbl: "F", x:  1.5 * PITCH },
+          { lbl: "G", x:  2.5 * PITCH },
+          { lbl: "H", x:  3.5 * PITCH },
+          { lbl: "I", x:  4.5 * PITCH },
+          { lbl: "J", x:  5.5 * PITCH },
+        ];
+
+        for (const c of cols) {
+          const isHeaderCol = c.lbl === "C" || c.lbl === "H";
+          for (const cy of [bbY + 14, bbY + bbH - 5]) {
+            g.appendChild(svgNode("text", {
+              x: c.x, y: cy, "text-anchor": "middle",
+              fill: isHeaderCol ? "#0369a1" : "#475569",
+              "font-size": 10.5, "font-weight": isHeaderCol ? 800 : 600, "font-family": "var(--font-mono)",
+            }, c.lbl));
+          }
+        }
+
+        // 15 rows (Row 1 @ y=-177.8 .. Row 15 @ y=+177.8; PCB pins land on Rows 3..11)
+        const railCols = [-221.4, -196.0, 196.0, 221.4];
+        for (let row = 1; row <= 15; row++) {
+          const y = -177.8 + (row - 1) * PITCH;
+          const isPinRow = row >= 3 && row <= 11;
+
+          // Row number labels
+          for (const rx of [-161, 161]) {
+            g.appendChild(svgNode("text", {
+              x: rx, y: y + 3.5, "text-anchor": "middle",
+              fill: isPinRow ? "#0f172a" : "#64748b",
+              "font-size": 9.5, "font-weight": isPinRow ? 700 : 500, "font-family": "var(--font-mono)",
+            }, String(row)));
+          }
+
+          // Main tie-point holes
+          for (const c of cols) {
+            g.appendChild(svgNode("rect", {
+              x: c.x - 4.2, y: y - 4.2, width: 8.4, height: 8.4, rx: 1.5,
+              fill: "#262c36",
+              stroke: "#64748b",
+              "stroke-width": 0.7,
+            }));
+          }
+
+          // Power rail holes (skip every 6th for realistic 5-hole grouping)
+          if (row % 6 !== 0) {
+            for (const rx of railCols) {
+              g.appendChild(svgNode("rect", {
+                x: rx - 4, y: y - 4, width: 8, height: 8, rx: 1.5,
+                fill: "#262c36", stroke: "#64748b", "stroke-width": 0.7,
+              }));
+            }
+          }
+        }
+
+        return g;
+      }
+
+      function renderCommonBoardOutline(g, mirrorX) {
+        const s = mirrorX ? -1 : 1;
+
+        // Side tactile buttons (Underside: RST on left, BOOT on right; Top: BOOT on left, RST on right)
+        const rstSide = mirrorX ? 1 : -1;
+        const bootSide = mirrorX ? -1 : 1;
+
+        // RST button
+        const rstG = svgNode("g", { class: "module-hotspot", "data-module": "mod-rst", tabindex: "0", role: "button", "aria-label": "RST Reset Button" });
+        rstG.appendChild(svgNode("rect", {
+          x: rstSide < 0 ? -113 : 99, y: 105, width: 14, height: 18, rx: 2,
+          fill: "#475569", stroke: "#1e293b", "stroke-width": 1.2,
+        }));
+        rstG.appendChild(svgNode("rect", {
+          x: rstSide < 0 ? -103 : 89, y: 96, width: 14, height: 36, rx: 2,
+          fill: "#e2e8f0", stroke: "#64748b", "stroke-width": 1.2,
+        }));
+        rstG.appendChild(svgNode("rect", { class: "module-outline", x: rstSide < 0 ? -117 : 85, y: 92, width: 32, height: 44 }));
+        g.appendChild(rstG);
+
+        // BOOT button
+        const bootG = svgNode("g", { class: "module-hotspot", "data-module": "mod-boot", tabindex: "0", role: "button", "aria-label": "BOOT Button (GPIO9)" });
+        bootG.appendChild(svgNode("rect", {
+          x: bootSide < 0 ? -113 : 99, y: 105, width: 14, height: 18, rx: 2,
+          fill: "#475569", stroke: "#1e293b", "stroke-width": 1.2,
+        }));
+        bootG.appendChild(svgNode("rect", {
+          x: bootSide < 0 ? -103 : 89, y: 96, width: 14, height: 36, rx: 2,
+          fill: "#e2e8f0", stroke: "#64748b", "stroke-width": 1.2,
+        }));
+        bootG.appendChild(svgNode("rect", { class: "module-outline", x: bootSide < 0 ? -117 : 85, y: 92, width: 32, height: 44 }));
+        g.appendChild(bootG);
+
+        // Main PCB body (203.2 × 363.7, centered at 0,0)
+        g.appendChild(svgNode("rect", {
+          x: -101.6, y: -181.85, width: 203.2, height: 363.7, rx: 24,
+          fill: "url(#pcb-grad)", stroke: "#334155", "stroke-width": 1.8,
+        }));
+
+        // USB Type-C connector (protruding at bottom)
+        const usbG = svgNode("g", { class: "module-hotspot", "data-module": "mod-usb", tabindex: "0", role: "button", "aria-label": "USB Type-C Connector" });
+        usbG.appendChild(svgNode("rect", {
+          x: -44, y: 130, width: 88, height: 68, rx: 6,
+          fill: "url(#metal-grad)", stroke: "#475569", "stroke-width": 1.6,
+        }));
+        usbG.appendChild(svgNode("rect", {
+          x: -36, y: 184, width: 72, height: 14, rx: 3,
+          fill: "#334155", stroke: "#64748b", "stroke-width": 1,
+        }));
+        usbG.appendChild(svgNode("text", {
+          x: 0, y: 164, "text-anchor": "middle", fill: "#1e293b",
+          "font-size": 11, "font-weight": 800, "font-family": "var(--font-mono)",
+        }, "USB-C"));
+        usbG.appendChild(svgNode("rect", { class: "module-outline", x: -48, y: 127, width: 96, height: 74 }));
+        g.appendChild(usbG);
+
+        // Keep s referenced for symmetry clarity
+        void s;
+      }
+
+      function renderPcbUnderside(g) {
+        renderCommonBoardOutline(g, false);
+
+        // 4 amber/copper corner mounting eyelets
+        const corners = [[-74, -155], [74, -155], [-74, 155], [74, 155]];
+        for (const [cx, cy] of corners) {
+          g.appendChild(svgNode("circle", { cx, cy, r: 19, fill: "url(#copper-ring)", stroke: "#451a03", "stroke-width": 1.5 }));
+          g.appendChild(svgNode("circle", { cx, cy, r: 9.5, fill: "#1e1b18", stroke: "#d97706", "stroke-width": 1.5 }));
+        }
+
+        // Red Ceramic Antenna (C3) at top center
+        const antG = svgNode("g", { class: "module-hotspot", "data-module": "mod-antenna", tabindex: "0", role: "button", "aria-label": "C3 Ceramic 2.4 GHz Antenna" });
+        antG.appendChild(svgNode("rect", { x: -34, y: -170, width: 68, height: 26, rx: 3, fill: "#e2e8f0", stroke: "#94a3b8", "stroke-width": 1 }));
+        antG.appendChild(svgNode("rect", { x: -24, y: -169, width: 48, height: 24, rx: 2, fill: "#c82333" }));
+        antG.appendChild(svgNode("text", {
+          x: 0, y: -152, "text-anchor": "middle", fill: "#ffffff",
+          "font-size": 13, "font-weight": 800, "font-family": "var(--font-mono)",
+        }, "C3"));
+        antG.appendChild(svgNode("rect", { class: "module-outline", x: -38, y: -174, width: 76, height: 34 }));
+        g.appendChild(antG);
+
+        // Silkscreen board name (just below antenna, matching photo)
+        g.appendChild(svgNode("text", {
+          x: 0, y: -132, "text-anchor": "middle", fill: "#cbd5e1", "fill-opacity": 0.9,
+          "font-size": 10.5, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "ESP32-C6-LCD-1.47"));
+
+        // Decorative passive SMD resistors/caps around MCU for authentic visual reference
+        const smds = [
+          [-40, -108], [-22, -108], [-4, -108], [20, -108],
+          [-44, -84], [44, -92], [-44, -28], [-26, -24], [32, -26],
+          [-38, 18], [-20, 18], [-2, 18], [16, 18], [34, 24],
+        ];
+        for (const [sx, sy] of smds) {
+          g.appendChild(svgNode("rect", { x: sx - 5, y: sy - 2.5, width: 10, height: 5, rx: 0.8, fill: "#92623a", stroke: "#cbd5e1", "stroke-width": 0.8 }));
+        }
+
+        // ESP32-C6 QFN40 Chip
+        const mcuG = svgNode("g", { class: "module-hotspot", "data-module": "mod-mcu", tabindex: "0", role: "button", "aria-label": "ESP32-C6FH4 Microcontroller" });
+        mcuG.appendChild(svgNode("rect", {
+          x: -27, y: -92, width: 54, height: 54, rx: 3,
+          fill: "#1f242d", stroke: "#64748b", "stroke-width": 1.2,
+        }));
+        mcuG.appendChild(svgNode("circle", { cx: -20, cy: -85, r: 2.2, fill: "#94a3b8" }));
+        mcuG.appendChild(svgNode("text", {
+          x: 0, y: -67, "text-anchor": "middle", fill: "#cbd5e1",
+          "font-size": 8.5, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "ESP32-C6"));
+        mcuG.appendChild(svgNode("text", {
+          x: 0, y: -55, "text-anchor": "middle", fill: "#94a3b8",
+          "font-size": 7.5, "font-family": "var(--font-mono)",
+        }, "FH4 · 4MB"));
+        mcuG.appendChild(svgNode("rect", { class: "module-outline", x: -31, y: -96, width: 62, height: 62 }));
+        g.appendChild(mcuG);
+
+        // 40.000 MHz Crystal Oscillator (right of MCU)
+        const xtalG = svgNode("g", { class: "module-hotspot", "data-module": "mod-xtal", tabindex: "0", role: "button", "aria-label": "40 MHz Crystal Oscillator" });
+        xtalG.appendChild(svgNode("rect", {
+          x: 37, y: -76, width: 24, height: 18, rx: 2,
+          fill: "url(#metal-grad)", stroke: "#475569", "stroke-width": 1,
+        }));
+        xtalG.appendChild(svgNode("text", {
+          x: 49, y: -64.5, "text-anchor": "middle", fill: "#1e293b",
+          "font-size": 6, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "40M"));
+        xtalG.appendChild(svgNode("rect", { class: "module-outline", x: 34, y: -79, width: 30, height: 24 }));
+        g.appendChild(xtalG);
+
+        // A2SHB MOSFET (left of MCU)
+        const mosG = svgNode("g", { class: "module-hotspot", "data-module": "mod-mosfet", tabindex: "0", role: "button", "aria-label": "A2SHB Backlight MOSFET" });
+        mosG.appendChild(svgNode("rect", {
+          x: -59, y: -68, width: 22, height: 14, rx: 1.5,
+          fill: "#111827", stroke: "#94a3b8", "stroke-width": 1,
+        }));
+        mosG.appendChild(svgNode("text", {
+          x: -48, y: -58.5, "text-anchor": "middle", fill: "#cbd5e1",
+          "font-size": 5.5, "font-family": "var(--font-mono)",
+        }, "A2SHB"));
+        mosG.appendChild(svgNode("rect", { class: "module-outline", x: -62, y: -71, width: 28, height: 20 }));
+        g.appendChild(mosG);
+
+        // Waveshare W silkscreen logo (center)
+        g.appendChild(svgNode("path", {
+          d: "M -16 -22 L -16 8 L -5 -4 L 5 8 L 5 -14 L 14 -6",
+          fill: "none", stroke: "#e2e8f0", "stroke-width": 4.2, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.72,
+        }));
+
+        // J2YY 3.3V LDO Regulator (lower-right of logo)
+        const ldoG = svgNode("g", { class: "module-hotspot", "data-module": "mod-ldo", tabindex: "0", role: "button", "aria-label": "J2YY 3.3V LDO Voltage Regulator" });
+        ldoG.appendChild(svgNode("rect", {
+          x: 16, y: -8, width: 28, height: 18, rx: 2,
+          fill: "#111827", stroke: "#94a3b8", "stroke-width": 1,
+        }));
+        ldoG.appendChild(svgNode("text", {
+          x: 30, y: 3.5, "text-anchor": "middle", fill: "#e2e8f0",
+          "font-size": 6.8, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "J2YY"));
+        ldoG.appendChild(svgNode("rect", { class: "module-outline", x: 13, y: -11, width: 34, height: 24 }));
+        g.appendChild(ldoG);
+
+        // MicroSD / TF Card Slot (inserts from LEFT edge in underside view)
+        const tfG = svgNode("g", { class: "module-hotspot", "data-module": "mod-tf", tabindex: "0", role: "button", "aria-label": "MicroSD / TF Card Slot" });
+        tfG.appendChild(svgNode("rect", {
+          x: -52, y: 46, width: 104, height: 56, rx: 3,
+          fill: "url(#metal-vert)", stroke: "#475569", "stroke-width": 1.4,
+        }));
+        // Card insertion slot cutout on left edge
+        tfG.appendChild(svgNode("rect", { x: -52, y: 63, width: 11, height: 22, rx: 2, fill: "#1e293b" }));
+        tfG.appendChild(svgNode("text", {
+          x: 6, y: 72, "text-anchor": "middle", fill: "#1e293b",
+          "font-size": 9.5, "font-weight": 800, "font-family": "var(--font-mono)",
+        }, "TF / SD"));
+        tfG.appendChild(svgNode("text", {
+          x: 6, y: 85, "text-anchor": "middle", fill: "#334155",
+          "font-size": 7.5, "font-weight": 600, "font-family": "var(--font-mono)",
+        }, "◀ insert"));
+        tfG.appendChild(svgNode("rect", { class: "module-outline", x: -56, y: 42, width: 112, height: 64 }));
+        g.appendChild(tfG);
+
+        // Silkscreen RST & BOOT labels
+        g.appendChild(svgNode("text", {
+          x: -66, y: 117, "text-anchor": "middle", fill: "#e2e8f0",
+          "font-size": 9, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "RST"));
+        g.appendChild(svgNode("text", {
+          x: 64, y: 117, "text-anchor": "middle", fill: "#e2e8f0",
+          "font-size": 9, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "BOOT"));
+      }
+
+      function renderPcbTopSide(g) {
+        renderCommonBoardOutline(g, true);
+
+        // Translucent acrylic RGB LED glow around display perimeter
+        const rgbG = svgNode("g", { class: "module-hotspot", "data-module": "mod-rgb", tabindex: "0", role: "button", "aria-label": "Onboard WS2812 RGB LED (GPIO8)" });
+        rgbG.appendChild(svgNode("rect", {
+          x: -97, y: -176, width: 194, height: 344, rx: 22,
+          fill: "none", stroke: "url(#rgb-edge)", "stroke-width": 4, "stroke-dasharray": "10 4",
+        }));
+        rgbG.appendChild(svgNode("circle", { cx: 0, cy: 150, r: 6, fill: "#a855f7", stroke: "#f8fafc", "stroke-width": 1.2 }));
+        rgbG.appendChild(svgNode("rect", { class: "module-outline", x: -12, y: 138, width: 24, height: 24 }));
+        g.appendChild(rgbG);
+
+        // 1.47" ST7789 IPS Display Glass & Bezel (172×320 aspect ratio)
+        const lcdG = svgNode("g", { class: "module-hotspot", "data-module": "mod-lcd", tabindex: "0", role: "button", "aria-label": "1.47 inch ST7789 IPS LCD Display" });
+        // Outer glass bezel
+        lcdG.appendChild(svgNode("rect", {
+          x: -80, y: -164, width: 160, height: 300, rx: 22,
+          fill: "#090c12", stroke: "#475569", "stroke-width": 1.6,
+        }));
+        // Active 172x320 rounded screen area (scaled 0.84 -> 144.5 × 268.8)
+        lcdG.appendChild(svgNode("rect", {
+          x: -72, y: -152, width: 144, height: 268, rx: 18,
+          fill: "url(#screen-glow)", stroke: "#1e3a5f", "stroke-width": 1.2,
+        }));
+
+        // Screenie LVGL preview UI inside screen
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: -116, "text-anchor": "middle", fill: "#38bdf8",
+          "font-size": 10, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "1.47\" ST7789 IPS"));
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: -72, "text-anchor": "middle", fill: "#f8fafc",
+          "font-size": 17, "font-weight": 700,
+        }, "Screenie"));
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: -16, "text-anchor": "middle", fill: "#38bdf8",
+          "font-size": 15, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "24°C   48%"));
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: 34, "text-anchor": "middle", fill: "#94a3b8",
+          "font-size": 9.5, "font-family": "var(--font-mono)",
+        }, "172 × 320 · SPI2"));
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: 60, "text-anchor": "middle", fill: "#64748b",
+          "font-size": 8.5, "font-family": "var(--font-mono)",
+        }, "SCREEN UP VIEW"));
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: 74, "text-anchor": "middle", fill: "#64748b",
+          "font-size": 8, "font-family": "var(--font-mono)",
+        }, "(pins mirrored vs back)"));
+
+        // Faint antenna indicator at top under glass
+        lcdG.appendChild(svgNode("text", {
+          x: 0, y: -135, "text-anchor": "middle", fill: "#f87171", "fill-opacity": 0.75,
+          "font-size": 8, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "▲ C3 ANTENNA (UNDER)"));
+
+        lcdG.appendChild(svgNode("rect", { class: "module-outline", x: -82, y: -166, width: 164, height: 304, rx: 22 }));
+        g.appendChild(lcdG);
+
+        // Mirrored TF slot hint on RIGHT edge
+        const tfHint = svgNode("g", { class: "module-hotspot", "data-module": "mod-tf", tabindex: "0", role: "button", "aria-label": "TF Card Slot (underneath, right edge)" });
+        tfHint.appendChild(svgNode("text", {
+          x: 56, y: 102, "text-anchor": "end", fill: "#94a3b8",
+          "font-size": 7.5, "font-weight": 600, "font-family": "var(--font-mono)",
+        }, "TF slot ▶"));
+        tfHint.appendChild(svgNode("rect", { class: "module-outline", x: 16, y: 92, width: 44, height: 15 }));
+        g.appendChild(tfHint);
+
+        // Clear edge labels for mirrored BOOT (left) and RST (right) buttons
+        g.appendChild(svgNode("text", {
+          x: -66, y: 117, "text-anchor": "middle", fill: "#e2e8f0",
+          "font-size": 8.5, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "BOOT"));
+        g.appendChild(svgNode("text", {
+          x: 68, y: 117, "text-anchor": "middle", fill: "#e2e8f0",
+          "font-size": 8.5, "font-weight": 700, "font-family": "var(--font-mono)",
+        }, "RST"));
+      }
+
+      function renderHeaderPin(pin) {
+        const x = pinX(pin);
+        const y = pinY(pin);
+        const side = effectiveSide(pin);
+        const assign = state.assignments[pin.id];
+        const assigned = isPinAssigned(pin);
+        const free = isPinFree(pin);
+
+        let pinColor = "#64748b";
+        if (pin.kind === "power") pinColor = pin.id === "v5" ? "#ef4444" : "#f97316";
+        else if (pin.kind === "gnd") pinColor = "#334155";
+        else if (assigned) pinColor = assign.wireColor || "#38bdf8";
+        else if (free) pinColor = "#22c55e";
+        else if (pin.kind === "usb") pinColor = "#eab308";
+
+        const dimmed = state.highlightFreeOnly && !free;
+
+        const g = svgNode("g", {
+          class: "pin-hotspot",
+          "data-pin": pin.id,
+          tabindex: "0",
+          role: "button",
+          "aria-label": `Pin ${pin.silk} (${pin.gpio})${assigned ? `, assigned to ${assign.label}` : free ? ", available" : ""}`,
+          opacity: dimmed ? 0.28 : 1,
+        });
+
+        // Black plastic header housing cell
+        g.appendChild(svgNode("rect", {
+          x: x - 11.5, y: y - 11.5, width: 23, height: 23, rx: 2.5,
+          fill: state.side === "top" ? "rgba(15, 23, 42, 0.78)" : "#0b0e14",
+          stroke: assigned || free ? pinColor : "#334155",
+          "stroke-width": assigned || free ? 1.8 : 1,
+          "stroke-dasharray": state.side === "top" ? "3 2" : null,
+        }));
+
+        // Metallic square header pin center
+        g.appendChild(svgNode("rect", {
+          x: x - 4.2, y: y - 4.2, width: 8.4, height: 8.4, rx: 1,
+          fill: "#e2e8f0", stroke: "#475569", "stroke-width": 1,
+        }));
+
+        // Color status dot when assigned
+        if (assigned || pin.kind === "power" || pin.kind === "gnd") {
+          g.appendChild(svgNode("circle", {
+            cx: x, cy: y, r: 3.1, fill: pinColor, stroke: "#0f172a", "stroke-width": 0.8,
+          }));
+        }
+
+        // PCB silkscreen label beside the pin (inward toward PCB center)
+        const labelX = side === "left" ? x + 14.5 : x - 14.5;
+        const anchor = side === "left" ? "start" : "end";
+        const silkText = svgNode("text", {
+          x: labelX, y: y + 3.5,
+          "text-anchor": anchor,
+          fill: state.side === "underside" ? "#f1f5f9" : "#94a3b8",
+          "font-size": pin.silk.length >= 3 ? 8 : 9.4,
+          "font-weight": 800,
+          "font-family": "var(--font-mono)",
+          "pointer-events": "none",
+        }, pin.silk);
+        if (state.rotation === 180) {
+          const midX = side === "left" ? labelX + 8 : labelX - 8;
+          silkText.setAttribute("x", String(midX));
+          silkText.setAttribute("text-anchor", "middle");
+          silkText.setAttribute("transform", `rotate(180 ${midX} ${y})`);
+        }
+        g.appendChild(silkText);
+
+        // Selection / hover halo
+        g.appendChild(svgNode("rect", {
+          class: "pin-ring-highlight",
+          x: x - 14, y: y - 14, width: 28, height: 28, rx: 5,
+        }));
+
+        return g;
+      }
+
+      function renderModuleCallouts(isDark) {
+        const g = svgNode("g", { id: "module-callouts" });
+        const stroke = isDark ? "#64748b" : "#475569";
+        const bg = isDark ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.95)";
+        const fg = isDark ? "#e2e8f0" : "#0f172a";
+        const bb = state.showBreadboard;
+        const topY = bb ? -232 : -214;
+        const botY = bb ? 260 : 228;
+        const sideX = bb ? 266 : 176;
+        const sideY = bb ? 196 : 152;
+
+        const callouts = state.side === "underside"
+          ? [
+              { id: "mod-antenna", from: [0, -172], to: [0, topY], text: "C3 2.4GHz Antenna", anchor: "middle" },
+              { id: "mod-usb",     from: [0, 198],  to: [0, botY], text: "USB-C (5V + Native USB GPIO12/13)", anchor: "middle" },
+              { id: "mod-rst",     from: [-112, 114], to: [-sideX, sideY], text: "RST Button", anchor: "end" },
+              { id: "mod-boot",    from: [112, 114],  to: [sideX, sideY],  text: "BOOT (GPIO9)", anchor: "start" },
+            ]
+          : [
+              { id: "mod-antenna", from: [0, -182], to: [0, topY], text: "C3 Antenna (underneath)", anchor: "middle" },
+              { id: "mod-usb",     from: [0, 198],  to: [0, botY], text: "USB-C (5V + Native USB)", anchor: "middle" },
+              { id: "mod-boot",    from: [-112, 114], to: [-sideX, sideY], text: "BOOT (GPIO9)", anchor: "end" },
+              { id: "mod-rst",     from: [112, 114],  to: [sideX, sideY],  text: "RST Button", anchor: "start" },
+            ];
+
+        for (const c of callouts) {
+          const cg = svgNode("g", { class: "module-hotspot", "data-module": c.id });
+          cg.appendChild(svgNode("line", {
+            x1: c.from[0], y1: c.from[1], x2: c.to[0], y2: c.to[1],
+            stroke, "stroke-width": 1.3, "stroke-dasharray": "3 2",
+          }));
+          cg.appendChild(svgNode("circle", { cx: c.from[0], cy: c.from[1], r: 2.5, fill: stroke }));
+
+          const tw = c.text.length * 6.5 + 16;
+          const rx = c.anchor === "middle" ? c.to[0] - tw / 2 : c.anchor === "end" ? c.to[0] - tw : c.to[0];
+          const ry = c.to[1] - 11;
+          const pillG = svgNode("g", state.rotation === 180 ? { transform: `rotate(180 ${rx + tw / 2} ${ry + 10.5})` } : {});
+          pillG.appendChild(svgNode("rect", {
+            x: rx, y: ry, width: tw, height: 21, rx: 5,
+            fill: bg, stroke, "stroke-width": 1,
+          }));
+          pillG.appendChild(svgNode("text", {
+            x: rx + tw / 2, y: ry + 14,
+            "text-anchor": "middle", fill: fg,
+            "font-size": 10.5, "font-weight": 600, "font-family": "var(--font-mono)",
+          }, c.text));
+          cg.appendChild(pillG);
+          g.appendChild(cg);
+        }
+
+        return g;
+      }
+
+      function renderPinCallouts(isDark, uiInk, uiSub, cardFill, cardStroke) {
+        const g = svgNode("g", { id: "pin-callouts-layer" });
+
+        for (const pin of HEADER_PINS) {
+          const side = effectiveSide(pin);
+          const dir = side === "left" ? -1 : 1;
+          const px = pinX(pin);
+          const py = pinY(pin);
+          const assign = state.assignments[pin.id];
+          const assigned = isPinAssigned(pin);
+          const free = isPinFree(pin);
+          const caution = isPinCaution(pin);
+          const dimmed = state.highlightFreeOnly && !free;
+
+          const cg = svgNode("g", {
+            class: "callout-group pin-hotspot",
+            "data-pin": pin.id,
+            "data-group": assign.group || "",
+            opacity: dimmed ? 0.2 : 1,
+          });
+
+          const wireColor = assigned
+            ? (assign.wireColor || "#38bdf8")
+            : pin.kind === "power"
+              ? (pin.id === "v5" ? "#ef4444" : "#f97316")
+              : pin.kind === "gnd"
+                ? "#475569"
+                : free
+                  ? "#22c55e"
+                  : "#64748b";
+
+          // Leader line from header pin outward
+          const lineStart = px + dir * 13;
+          const lineEnd = dir * 140;
+          cg.appendChild(svgNode("line", {
+            x1: lineStart, y1: py, x2: lineEnd, y2: py,
+            stroke: wireColor,
+            "stroke-width": assigned ? 2.4 : 1.4,
+            "stroke-dasharray": assigned || pin.kind === "power" || pin.kind === "gnd" ? null : "3 2",
+          }));
+
+          // Build compact badge chain extending outward from x = dir * 142
+          const gpioText = pin.gpio;
+          const roleText = assigned
+            ? assign.label
+            : free
+              ? "Free GPIO"
+              : (assign.label || pin.hwRole);
+
+          const gpioW = 54;
+          const roleW = Math.max(96, Math.min(168, roleText.length * 6.8 + 24));
+          const extraTag = caution ? "!" : (pin.caps.find(c => c.startsWith("ADC")) ? "ADC" : "");
+          const extraW = extraTag ? (extraTag === "!" ? 20 : 36) : 0;
+
+          const gap = 4;
+          const totalW = gpioW + gap + roleW + (extraW ? gap + extraW : 0);
+          const startX = dir < 0 ? (lineEnd - 4 - totalW) : (lineEnd + 4);
+
+          // Order: closest to PCB is GPIO pill, then Role pill, then Extra tag
+          const gx = dir < 0 ? (lineEnd - 4 - gpioW) : startX;
+          const rx = dir < 0 ? (gx - gap - roleW) : (gx + gpioW + gap);
+          const ex = dir < 0 ? (rx - gap - extraW) : (rx + roleW + gap);
+
+          // GPIO badge
+          const badgeGroup = svgNode("g", state.rotation === 180
+            ? { transform: `rotate(180 ${startX + totalW / 2} ${py})` }
+            : {});
+
+          badgeGroup.appendChild(svgNode("rect", {
+            x: gx, y: py - 10, width: gpioW, height: 20, rx: 4,
+            fill: isDark ? "#1e293b" : "#0f172a",
+            stroke: wireColor, "stroke-width": 1.2,
+          }));
+          badgeGroup.appendChild(svgNode("text", {
+            x: gx + gpioW / 2, y: py + 3.5, "text-anchor": "middle",
+            fill: "#f8fafc", "font-size": 10.2, "font-weight": 700, "font-family": "var(--font-mono)",
+          }, gpioText));
+
+          // Assignment / Role pill
+          const roleBg = assigned
+            ? (isDark ? "rgba(30, 41, 59, 0.96)" : "#ffffff")
+            : free
+              ? (isDark ? "rgba(20, 83, 45, 0.35)" : "#ecfdf5")
+              : cardFill;
+          const roleStroke = assigned ? wireColor : free ? "#22c55e" : cardStroke;
+
+          badgeGroup.appendChild(svgNode("rect", {
+            x: rx, y: py - 10, width: roleW, height: 20, rx: 4,
+            fill: roleBg, stroke: roleStroke, "stroke-width": assigned ? 1.6 : 1,
+          }));
+
+          // Color dot inside role pill
+          badgeGroup.appendChild(svgNode("circle", {
+            cx: rx + 10, cy: py, r: 3.6, fill: wireColor,
+          }));
+
+          badgeGroup.appendChild(svgNode("text", {
+            x: rx + 19, y: py + 3.5, "text-anchor": "start",
+            fill: assigned ? uiInk : free ? (isDark ? "#4ade80" : "#15803d") : uiSub,
+            "font-size": 10.5, "font-weight": assigned ? 700 : 500,
+          }, roleText.length > 21 ? roleText.slice(0, 20) + "…" : roleText));
+
+          // Extra micro-badge (! caution or ADC)
+          if (extraTag) {
+            const isWarn = extraTag === "!";
+            badgeGroup.appendChild(svgNode("rect", {
+              x: ex, y: py - 9, width: extraW, height: 18, rx: 4,
+              fill: isWarn ? (isDark ? "rgba(251,191,36,0.2)" : "#fef3c7") : (isDark ? "rgba(56,189,248,0.16)" : "#e0f2fe"),
+              stroke: isWarn ? "#d97706" : "#0284c7", "stroke-width": 1,
+            }));
+            badgeGroup.appendChild(svgNode("text", {
+              x: ex + extraW / 2, y: py + 3.5, "text-anchor": "middle",
+              fill: isWarn ? (isDark ? "#fbbf24" : "#b45309") : (isDark ? "#7dd3fc" : "#0369a1"),
+              "font-size": 9.5, "font-weight": 800, "font-family": "var(--font-mono)",
+            }, extraTag));
+          }
+
+          cg.appendChild(badgeGroup);
+
+          g.appendChild(cg);
+        }
+
+        return g;
+      }
+
+      function renderBreadboardWiring(isDark, uiInk, uiSub, cardFill, cardStroke) {
+        const g = svgNode("g", { id: "breadboard-wiring-layer" });
+
+        // Dedicated non-overlapping lanes:
+        // - Breadboard body: x = -250..+250
+        // - Pin Reference Strip (all 9 rows, 1:1 aligned): x = ±262..±354 (width 92)
+        // - Jumper routing channel: x = ±354..±396
+        // - Peripheral Cards (grouped active signals): x = ±396..±594 (width 198)
+        const leftGroups = new Map();
+        const rightGroups = new Map();
+        const stripW = 92;
+
+        for (const pin of HEADER_PINS) {
+          const side = effectiveSide(pin);
+          const dir = side === "left" ? -1 : 1;
+          const y = pinY(pin);
+          const assign = state.assignments[pin.id];
+          const assigned = isPinAssigned(pin);
+          const free = isPinFree(pin);
+          const dimmed = state.highlightFreeOnly && !free;
+
+          const outerHoleX = dir * 5.5 * PITCH; // Col A (-139.7) or Col J (+139.7)
+          const wColor = assigned
+            ? (assign.wireColor || "#38bdf8")
+            : pin.kind === "power"
+              ? (pin.id === "v5" ? "#ef4444" : "#f97316")
+              : pin.kind === "gnd"
+                ? "#475569"
+                : free
+                  ? "#22c55e"
+                  : "#64748b";
+
+          // Subtle tie-point bar connecting header pin (Col C/H) to outer breadboard hole (Col A/J)
+          g.appendChild(svgNode("line", {
+            x1: dir * HEADER_X, y1: y, x2: outerHoleX, y2: y,
+            stroke: wColor,
+            "stroke-width": assigned ? 3 : 1.5,
+            "stroke-opacity": assigned ? 0.55 : 0.25,
+            "pointer-events": "none",
+          }));
+
+          // Pin Reference Strip pill (aligned 1:1 with each breadboard row, never overlaps peripheral cards!)
+          const stripX = dir < 0 ? (-262 - stripW) : 262;
+          const stripEdgeInner = dir < 0 ? (stripX + stripW) : stripX;
+          const stripEdgeOuter = dir < 0 ? stripX : (stripX + stripW);
+
+          const stripG = svgNode("g", {
+            class: "callout-group pin-hotspot",
+            "data-pin": pin.id,
+            "data-group": assign.group || "",
+            opacity: dimmed ? 0.22 : 1,
+          });
+
+          // Power rail wires hop cleanly from Col A/J directly into the breadboard +/- power rail
+          if (assigned && (pin.kind === "power" || pin.kind === "gnd")) {
+            const railX = pin.kind === "gnd"
+              ? (dir < 0 ? -221.4 : 196.0)
+              : (dir < 0 ? -196.0 : 221.4);
+            const ctrlY = y + (pin.id === "v33" ? -13 : 13);
+            const pathD = `M ${outerHoleX} ${y} Q ${(outerHoleX + railX) / 2} ${ctrlY} ${railX} ${y}`;
+            stripG.appendChild(svgNode("path", {
+              class: "wire-path", d: pathD, stroke: wColor, "stroke-width": 4, filter: "url(#wire-shadow)",
+            }));
+            stripG.appendChild(svgNode("circle", { cx: outerHoleX, cy: y, r: 4, fill: wColor, stroke: "#ffffff", "stroke-width": 1.2 }));
+            stripG.appendChild(svgNode("circle", { cx: railX, cy: y, r: 4, fill: wColor, stroke: "#ffffff", "stroke-width": 1.2 }));
+            stripG.appendChild(svgNode("line", {
+              x1: railX, y1: y, x2: stripEdgeInner, y2: y,
+              stroke: wColor, "stroke-width": 1.4, "stroke-dasharray": "3 2",
+            }));
+          } else if (assigned) {
+            // Active signal jumper wire starts at Col A/J and runs cleanly out to strip inner edge
+            stripG.appendChild(svgNode("line", {
+              x1: outerHoleX, y1: y, x2: stripEdgeInner, y2: y,
+              stroke: wColor, "stroke-width": 3.4, filter: "url(#wire-shadow)",
+            }));
+            stripG.appendChild(svgNode("circle", {
+              cx: outerHoleX, cy: y, r: 4.2, fill: wColor, stroke: "#ffffff", "stroke-width": 1.3,
+            }));
+          } else {
+            stripG.appendChild(svgNode("line", {
+              x1: outerHoleX, y1: y, x2: stripEdgeInner, y2: y,
+              stroke: free ? "#22c55e" : "#94a3b8", "stroke-width": 1.1, "stroke-dasharray": "2 2",
+            }));
+          }
+
+          // Reference pill inside the strip lane
+          const pillWrap = svgNode("g", state.rotation === 180
+            ? { transform: `rotate(180 ${stripX + stripW / 2} ${y})` }
+            : {});
+          pillWrap.appendChild(svgNode("rect", {
+            x: stripX, y: y - 9.5, width: stripW, height: 19, rx: 4,
+            fill: assigned ? cardFill : free ? (isDark ? "rgba(20,83,45,0.4)" : "#ecfdf5") : cardFill,
+            stroke: assigned ? wColor : free ? "#22c55e" : cardStroke,
+            "stroke-width": assigned ? 1.5 : 1,
+          }));
+          pillWrap.appendChild(svgNode("circle", {
+            cx: stripX + 9, cy: y, r: 3.3, fill: wColor,
+          }));
+          const pillLabel = assigned && (pin.kind === "power" || pin.kind === "gnd")
+            ? `${pin.silk} ${pin.kind === "gnd" ? "→ −" : "→ +"}`
+            : free
+              ? `${pin.gpio} Free`
+              : pin.gpio;
+          pillWrap.appendChild(svgNode("text", {
+            x: stripX + 17, y: y + 3.4, "text-anchor": "start",
+            fill: assigned ? uiInk : free ? (isDark ? "#4ade80" : "#15803d") : uiSub,
+            "font-size": 9.8, "font-weight": assigned ? 700 : 600, "font-family": "var(--font-mono)",
+          }, pillLabel));
+          stripG.appendChild(pillWrap);
+          g.appendChild(stripG);
+
+          // Collect assigned signal pins into outer Peripheral Cards
+          if (assigned && pin.kind !== "power" && pin.kind !== "gnd") {
+            const bucket = side === "left" ? leftGroups : rightGroups;
+            const grpName = assign.group?.trim() || assign.label;
+            if (!bucket.has(grpName)) bucket.set(grpName, []);
+            bucket.get(grpName).push({ pin, assign, y, stripEdgeOuter, dir });
+          }
+        }
+
+        // Render Peripheral Cards & Curved Jumper Wires in the outer lane (x = ±396..±594)
+        renderSidePeripheralCards(g, leftGroups, -1, isDark, uiInk, uiSub, cardFill, cardStroke);
+        renderSidePeripheralCards(g, rightGroups, 1, isDark, uiInk, uiSub, cardFill, cardStroke);
+
+        return g;
+      }
+
+      function renderSidePeripheralCards(g, groupsMap, dir, isDark, uiInk, uiSub, cardFill, cardStroke) {
+        const entries = [...groupsMap.entries()].sort((a, b) => {
+          const avgA = a[1].reduce((s, x) => s + x.y, 0) / a[1].length;
+          const avgB = b[1].reduce((s, x) => s + x.y, 0) / b[1].length;
+          return avgA - avgB;
+        });
+
+        const cardW = 198;
+        const cardX = dir < 0 ? (-396 - cardW) : 396;
+        let cursorY = -176;
+
+        for (const [groupName, items] of entries) {
+          const avgY = items.reduce((s, x) => s + x.y, 0) / items.length;
+          const cardH = 30 + items.length * 24 + 8;
+          const topY = Math.max(cursorY, avgY - cardH / 2);
+          cursorY = topY + cardH + 14;
+
+          const accentColor = items[0].assign.wireColor || "#38bdf8";
+
+          // Peripheral Card
+          const cardG = svgNode("g", {
+            class: "peripheral-card-svg",
+            "data-group": groupName,
+          });
+          cardG.appendChild(svgNode("rect", {
+            x: cardX, y: topY, width: cardW, height: cardH, rx: 8,
+            fill: cardFill, stroke: accentColor, "stroke-width": 1.6,
+            filter: "url(#drop-shadow)",
+          }));
+          cardG.appendChild(svgNode("rect", {
+            x: cardX, y: topY, width: cardW, height: 24, rx: 8,
+            fill: accentColor, "fill-opacity": isDark ? 0.22 : 0.14,
+          }));
+          const titleEl = svgNode("text", {
+            x: cardX + cardW / 2, y: topY + 15.5, "text-anchor": "middle",
+            fill: uiInk, "font-size": 10.8, "font-weight": 700,
+          }, groupName.length > 26 ? groupName.slice(0, 25) + "…" : groupName);
+          if (state.rotation === 180) {
+            titleEl.setAttribute("transform", `rotate(180 ${cardX + cardW / 2} ${topY + 12})`);
+          }
+          cardG.appendChild(titleEl);
+          g.appendChild(cardG);
+
+          // Jumper wires from each Pin Reference Strip outer edge into its terminal on the Peripheral Card
+          items.forEach((item, idx) => {
+            const termY = topY + 38 + idx * 24;
+            const termX = dir < 0 ? cardX + cardW : cardX;
+            const startX = item.stripEdgeOuter;
+            const startY = item.y;
+            const wColor = item.assign.wireColor || "#38bdf8";
+
+            const wg = svgNode("g", {
+              class: "wire-group pin-hotspot",
+              "data-pin": item.pin.id,
+              "data-group": groupName,
+            });
+
+            // Smooth S-curve jumper wire in dedicated routing channel (±354 .. ±396)
+            const midX = dir < 0 ? -375 : 375;
+            const d = `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${termY}, ${termX} ${termY}`;
+            wg.appendChild(svgNode("path", {
+              class: "wire-path", d, stroke: wColor, "stroke-width": 3.6, filter: "url(#wire-shadow)",
+            }));
+            // Strip terminal dot & card terminal dot
+            wg.appendChild(svgNode("circle", {
+              cx: startX, cy: startY, r: 3.4, fill: wColor, stroke: cardFill, "stroke-width": 1.2,
+            }));
+            wg.appendChild(svgNode("circle", {
+              cx: termX, cy: termY, r: 4, fill: wColor, stroke: cardFill, "stroke-width": 1.5,
+            }));
+
+            // Pin row text inside card
+            const bb = breadboardLocation(item.pin);
+            const labelTxt = `${item.assign.label}`;
+            const metaTxt = `${item.pin.gpio} · R${bb.row}`;
+            const rowTextG = svgNode("g", state.rotation === 180
+              ? { transform: `rotate(180 ${cardX + cardW / 2} ${termY})` }
+              : {});
+            rowTextG.appendChild(svgNode("text", {
+              x: cardX + 10, y: termY + 3.5, "text-anchor": "start",
+              fill: uiInk, "font-size": 10.5, "font-weight": 600,
+            }, labelTxt.length > 16 ? labelTxt.slice(0, 15) + "…" : labelTxt));
+            rowTextG.appendChild(svgNode("text", {
+              x: cardX + cardW - 10, y: termY + 3.5, "text-anchor": "end",
+              fill: uiSub, "font-size": 9.5, "font-family": "var(--font-mono)",
+            }, metaTxt));
+            wg.appendChild(rowTextG);
+
+            g.appendChild(wg);
+          });
+        }
+      }
+
+      function applyHighlightStates() {
+        const focusPin = state.hoveredId || (state.selectedType === "pin" ? state.selectedId : null);
+        const focusGroup = state.hoveredGroup;
+        const hasFocus = Boolean(state.hoveredId || state.hoveredGroup);
+
+        svgEl.classList.toggle("stage-has-focus", hasFocus);
+
+        svgEl.querySelectorAll("[data-pin]").forEach(el => {
+          const pid = el.getAttribute("data-pin");
+          const grp = el.getAttribute("data-group");
+          const isSel = state.selectedType === "pin" && pid === state.selectedId;
+          const isHov = pid === state.hoveredId || (focusGroup && grp === focusGroup);
+          el.classList.toggle("is-selected", isSel);
+          el.classList.toggle("is-hovered", isHov);
+          el.classList.toggle("is-highlighted", isHov || (!hasFocus && isSel));
+        });
+
+        svgEl.querySelectorAll(".peripheral-card-svg").forEach(el => {
+          const grp = el.getAttribute("data-group");
+          const matchPinGrp = focusPin && state.assignments[focusPin]?.group === grp;
+          el.classList.toggle("is-highlighted", grp === focusGroup || Boolean(matchPinGrp));
+        });
+
+        svgEl.querySelectorAll("[data-module]").forEach(el => {
+          const mid = el.getAttribute("data-module");
+          el.classList.toggle("is-selected", state.selectedType === "module" && mid === state.selectedId);
+        });
+      }
+
+      /* ======================================================================
+         6. SIDEBAR INSPECTOR & CROSS-REFERENCE TABLES
+         ====================================================================== */
+
+      function renderInspector() {
+        const container = document.getElementById("inspector-content");
+        const posTag = document.getElementById("inspector-pos-tag");
+
+        if (state.selectedType === "module") {
+          const mod = ONBOARD_MODULES.find(m => m.id === state.selectedId);
+          if (!mod) return;
+          posTag.textContent = mod.side;
+          container.innerHTML = `
+            <div class="inspector-header">
+              <h3 class="inspector-title">${escapeHtml(mod.name)}</h3>
+            </div>
+            <p style="margin: 0 0 8px 0; font-size: 12.5px; color: var(--text-secondary);">${escapeHtml(mod.summary)}</p>
+            <dl class="spec-grid">
+              ${mod.details.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}
+            </dl>
+          `;
+          return;
+        }
+
+        const pin = HEADER_PINS.find(p => p.id === state.selectedId) || HEADER_PINS[1];
+        const assign = state.assignments[pin.id];
+        const bb = breadboardLocation(pin);
+        const sideLabel = effectiveSide(pin) === "left" ? "Left" : "Right";
+        posTag.textContent = `${sideLabel} #${pin.rowIdx + 1} · ${bb.label.split(" (")[0]}`;
+
+        const assigned = isPinAssigned(pin);
+        const free = isPinFree(pin);
+
+        // Unique existing groups for datalist suggestions
+        const groups = [...new Set(Object.values(state.assignments).map(a => a.group).filter(Boolean))];
+
+        container.innerHTML = `
+          <div class="inspector-header">
+            <h3 class="inspector-title">
+              <span class="pin-pill">${escapeHtml(pin.silk)}</span>
+              <span>${escapeHtml(pin.gpio)}</span>
+            </h3>
+            <span class="badge ${assigned ? "badge-info" : free ? "badge-ok" : "badge-neutral"}">
+              ${assigned ? "Assigned" : free ? "Free GPIO" : pin.kind.toUpperCase()}
+            </span>
+          </div>
+
+          <div class="badge-row">
+            ${pin.caps.map(c => `<span class="badge ${c.includes("Strap") || c.includes("USB") || c.includes("SD ") ? "badge-warn" : "badge-neutral"}">${escapeHtml(c)}</span>`).join("")}
+          </div>
+
+          <dl class="spec-grid">
+            <dt>Hardware</dt><dd>${escapeHtml(pin.hwRole)}</dd>
+            <dt>Breadboard</dt><dd class="mono">${escapeHtml(bb.label)}</dd>
+            ${assign.symbol ? `<dt>Symbol</dt><dd><code>${escapeHtml(assign.symbol)}</code></dd>` : ""}
+          </dl>
+
+          ${pin.caution ? `<div class="caution-box"><strong>Hardware note:</strong> ${escapeHtml(pin.caution)}</div>` : ""}
+
+          <form class="assign-form" id="pin-assign-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="inp-label">Assignment Label</label>
+                <input type="text" id="inp-label" value="${escapeHtml(assign.label)}" placeholder="e.g. BME280 SDA">
+              </div>
+              <div class="field">
+                <label for="inp-group">Peripheral Group</label>
+                <input type="text" id="inp-group" list="group-suggestions" value="${escapeHtml(assign.group)}" placeholder="e.g. PN532 RFID">
+                <datalist id="group-suggestions">
+                  ${groups.map(g => `<option value="${escapeHtml(g)}"></option>`).join("")}
+                </datalist>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="inp-symbol">C++ Config Symbol</label>
+                <input type="text" id="inp-symbol" value="${escapeHtml(assign.symbol)}" placeholder="e.g. Sensor::PIN_INT">
+              </div>
+              <div class="field">
+                <label for="inp-active">Breadboard Wire</label>
+                <select id="inp-active">
+                  <option value="true" ${assign.active ? "selected" : ""}>Wired / Active</option>
+                  <option value="false" ${!assign.active ? "selected" : ""}>Not Wired</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-note">Wiring Notes</label>
+              <input type="text" id="inp-note" value="${escapeHtml(assign.note)}" placeholder="Optional pull-up, voltage, address…">
+            </div>
+            <div class="field">
+              <label>Jumper Wire Color</label>
+              <div class="swatch-row" role="group" aria-label="Jumper wire color">
+                ${WIRE_PALETTE.map(w => `
+                  <button type="button" class="swatch-btn" data-color="${w.hex}"
+                    style="--swatch-color: ${w.hex};"
+                    aria-label="${w.name}" title="${w.name}"
+                    aria-pressed="${assign.wireColor === w.hex ? "true" : "false"}"></button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Pin</button>
+              <button type="button" class="btn" id="btn-clear-pin">Mark Free</button>
+              <button type="button" class="btn" id="btn-revert-pin">Default</button>
+            </div>
+          </form>
+        `;
+
+        const form = document.getElementById("pin-assign-form");
+        let chosenColor = assign.wireColor || "#38bdf8";
+
+        form.querySelectorAll(".swatch-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            chosenColor = btn.dataset.color;
+            form.querySelectorAll(".swatch-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+            // Live preview wire color
+            state.assignments[pin.id].wireColor = chosenColor;
+            saveAssignments();
+            renderScene();
+            renderTables();
+          });
+        });
+
+        form.addEventListener("submit", e => {
+          e.preventDefault();
+          const label = document.getElementById("inp-label").value.trim();
+          const group = document.getElementById("inp-group").value.trim();
+          const symbol = document.getElementById("inp-symbol").value.trim();
+          const note = document.getElementById("inp-note").value.trim();
+          const active = document.getElementById("inp-active").value === "true" && Boolean(label);
+          state.assignments[pin.id] = { label, group, symbol, note, active, wireColor: chosenColor };
+          saveAssignments();
+          renderAll();
+          notify(`Updated ${pin.gpio} (${pin.silk})`);
+        });
+
+        document.getElementById("btn-clear-pin").addEventListener("click", () => {
+          state.assignments[pin.id] = { label: "", group: "", symbol: "", note: "Available", active: false, wireColor: "#22c55e" };
+          saveAssignments();
+          renderAll();
+          notify(`Cleared ${pin.gpio}`);
+        });
+
+        document.getElementById("btn-revert-pin").addEventListener("click", () => {
+          state.assignments[pin.id] = { ...pin.defaultAssign };
+          saveAssignments();
+          renderAll();
+          notify(`Restored ${pin.gpio} to Screenie default`);
+        });
+      }
+
+      function matchesFilter(pin) {
+        const assign = state.assignments[pin.id];
+        if (state.filter === "assigned" && !isPinAssigned(pin)) return false;
+        if (state.filter === "free" && !isPinFree(pin)) return false;
+        if (state.filter === "power" && pin.kind !== "power" && pin.kind !== "gnd") return false;
+        if (state.filter === "caution" && !isPinCaution(pin)) return false;
+
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          const hay = [
+            pin.silk, pin.gpio, pin.hwRole, pin.caution || "",
+            pin.caps.join(" "), assign.label, assign.group, assign.symbol, assign.note,
+            isPinFree(pin) ? "free available" : ""
+          ].join(" ").toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      }
+
+      function renderTables() {
+        const isUnderside = state.side === "underside";
+        document.getElementById("xref-left-heading").textContent = isUnderside
+          ? "Left Header (Underside / Photo)"
+          : "Left Header (Screen Up)";
+        document.getElementById("xref-right-heading").textContent = isUnderside
+          ? "Right Header (Underside / Photo)"
+          : "Right Header (Screen Up)";
+
+        const leftPins = HEADER_PINS.filter(p => effectiveSide(p) === "left" && matchesFilter(p))
+          .sort((a, b) => a.rowIdx - b.rowIdx);
+        const rightPins = HEADER_PINS.filter(p => effectiveSide(p) === "right" && matchesFilter(p))
+          .sort((a, b) => a.rowIdx - b.rowIdx);
+
+        fillHeaderTable(document.querySelector("#xref-left-table tbody"), leftPins);
+        fillHeaderTable(document.querySelector("#xref-right-table tbody"), rightPins);
+
+        // Internal GPIOs table
+        const intBody = document.querySelector("#internal-table tbody");
+        intBody.innerHTML = INTERNAL_GPIOS.map(item => `
+          <tr>
+            <td class="mono"><strong>${escapeHtml(item.gpio)}</strong></td>
+            <td>${escapeHtml(item.peripheral)}</td>
+            <td class="mono" style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(item.symbol)}</td>
+          </tr>
+        `).join("");
+
+        // Modules directory table
+        const modBody = document.querySelector("#modules-table tbody");
+        modBody.innerHTML = ONBOARD_MODULES.map(m => `
+          <tr tabindex="0" data-module-row="${m.id}" class="${state.selectedType === "module" && state.selectedId === m.id ? "is-selected" : ""}">
+            <td><strong>${escapeHtml(m.short)}</strong></td>
+            <td>${escapeHtml(m.name)}</td>
+            <td style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(m.side.split(" (")[0])}</td>
+          </tr>
+        `).join("");
+
+        modBody.querySelectorAll("tr[data-module-row]").forEach(tr => {
+          const selectMod = () => {
+            state.selectedType = "module";
+            state.selectedId = tr.dataset.moduleRow;
+            renderInspector();
+            renderTables();
+            applyHighlightStates();
+          };
+          tr.addEventListener("click", selectMod);
+          tr.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectMod(); }
+          });
+        });
+      }
+
+      function fillHeaderTable(tbody, pins) {
+        if (!pins.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No matching pins</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = pins.map(pin => {
+          const assign = state.assignments[pin.id];
+          const assigned = isPinAssigned(pin);
+          const free = isPinFree(pin);
+          const caution = isPinCaution(pin);
+          const sel = state.selectedType === "pin" && state.selectedId === pin.id;
+          const dotColor = assigned ? assign.wireColor : free ? "#22c55e" : "#94a3b8";
+          const bb = breadboardLocation(pin);
+          return `
+            <tr tabindex="0" data-pin-row="${pin.id}" class="${sel ? "is-selected" : ""}">
+              <td class="mono"><strong>${escapeHtml(pin.silk)}</strong></td>
+              <td class="mono">${escapeHtml(pin.gpio)}</td>
+              <td>
+                <span class="wire-dot" style="--wire-color: ${escapeHtml(dotColor)};"></span>
+                ${assigned
+                  ? `<strong>${escapeHtml(assign.label)}</strong>`
+                  : free
+                    ? `<span style="color: var(--ok); font-weight: 600;">Free</span>`
+                    : `<span style="color: var(--text-secondary);">${escapeHtml(assign.label || pin.hwRole)}</span>`}
+              </td>
+              <td class="mono" style="font-size: 11px; color: var(--text-secondary);">
+                R${bb.row}${caution ? ` <span class="badge badge-warn" style="padding: 0 5px;">!</span>` : ""}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr[data-pin-row]").forEach(tr => {
+          const pid = tr.dataset.pinRow;
+          const selectPin = () => {
+            state.selectedType = "pin";
+            state.selectedId = pid;
+            renderInspector();
+            renderTables();
+            applyHighlightStates();
+          };
+          tr.addEventListener("click", selectPin);
+          tr.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPin(); }
+          });
+          tr.addEventListener("mouseenter", () => { state.hoveredId = pid; applyHighlightStates(); });
+          tr.addEventListener("mouseleave", () => { state.hoveredId = null; applyHighlightStates(); });
+        });
+      }
+
+      /* ======================================================================
+         7. EXPORT / IMPORT / C++ / MARKDOWN / SVG DOWNLOAD
+         ====================================================================== */
+
+      function generateCppSnippet() {
+        const lines = [
+          "// Generated from docs/esp32-c6-pinout.html (Waveshare ESP32-C6-LCD-1.47)",
+          "// Header pin assignments:",
+        ];
+        for (const pin of HEADER_PINS) {
+          const a = state.assignments[pin.id];
+          if (pin.gpioNum === null) continue;
+          const status = isPinAssigned(pin)
+            ? `${a.label}${a.group ? ` (${a.group})` : ""}${a.symbol ? ` -> ${a.symbol}` : ""}`
+            : isPinFree(pin)
+              ? "AVAILABLE"
+              : `${a.label || pin.hwRole}`;
+          lines.push(`// GPIO_NUM_${String(pin.gpioNum).padEnd(2)} [silk: ${pin.silk.padEnd(3)}] : ${status}`);
+        }
+        return lines.join("\n");
+      }
+
+      function generateMarkdownTable() {
+        const sideTitle = state.side === "underside" ? "Underside (Photo)" : "Screen-Up (Breadboard)";
+        const rows = [
+          `# ESP32-C6-LCD-1.47 Pinout & Wiring (${sideTitle})`,
+          "",
+          "| Side | Row | Silk | GPIO | Assignment | Group | Wire | Notes |",
+          "| :--- | :-: | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ];
+        for (const side of ["left", "right"]) {
+          const list = HEADER_PINS.filter(p => effectiveSide(p) === side).sort((a, b) => a.rowIdx - b.rowIdx);
+          for (const pin of list) {
+            const a = state.assignments[pin.id];
+            const bb = breadboardLocation(pin);
+            const colorName = WIRE_PALETTE.find(w => w.hex === a.wireColor)?.name || a.wireColor || "";
+            rows.push(`| ${side.toUpperCase()} (${bb.col}) | R${bb.row} | \`${pin.silk}\` | \`${pin.gpio}\` | ${a.label || (isPinFree(pin) ? "_Free_" : pin.hwRole)} | ${a.group || "—"} | ${a.active ? colorName : "—"} | ${a.note || ""} |`);
+          }
+        }
+        return rows.join("\n");
+      }
+
+      function refreshIoDialog() {
+        document.getElementById("tab-json").setAttribute("aria-pressed", String(state.ioTab === "json"));
+        document.getElementById("tab-cpp").setAttribute("aria-pressed", String(state.ioTab === "cpp"));
+        document.getElementById("tab-md").setAttribute("aria-pressed", String(state.ioTab === "md"));
+
+        const applyBtn = document.getElementById("btn-apply-json");
+        if (state.ioTab === "json") {
+          ioTextarea.readOnly = false;
+          ioTextarea.value = JSON.stringify(state.assignments, null, 2);
+          ioHelp.textContent = "Edit or paste JSON here and click 'Apply JSON' to load a breadboard wiring preset.";
+          applyBtn.style.display = "";
+        } else if (state.ioTab === "cpp") {
+          ioTextarea.readOnly = true;
+          ioTextarea.value = generateCppSnippet();
+          ioHelp.textContent = "Cross-reference comment summary matching src/hal/board.hpp.";
+          applyBtn.style.display = "none";
+        } else {
+          ioTextarea.readOnly = true;
+          ioTextarea.value = generateMarkdownTable();
+          ioHelp.textContent = "Markdown wiring table ordered for your current board orientation.";
+          applyBtn.style.display = "none";
+        }
+      }
+
+      function downloadCurrentSvg() {
+        const clone = svgEl.cloneNode(true);
+        const bounds = getSceneBounds();
+        const pad = 24;
+        clone.setAttribute("viewBox", `${-bounds.w / 2 - pad} ${-bounds.h / 2 - pad} ${bounds.w + pad * 2} ${bounds.h + pad * 2}`);
+        clone.setAttribute("width", String(bounds.w + pad * 2));
+        clone.setAttribute("height", String(bounds.h + pad * 2));
+        // Add solid background rect so exported SVG looks crisp standalone
+        const bgRect = svgNode("rect", {
+          x: -bounds.w / 2 - pad, y: -bounds.h / 2 - pad,
+          width: bounds.w + pad * 2, height: bounds.h + pad * 2,
+          fill: getEffectiveColorScheme() === "dark" ? "#0a0d12" : "#f4f6f9",
+        });
+        clone.insertBefore(bgRect, clone.firstChild);
+
+        const serializer = new XMLSerializer();
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+        const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `esp32-c6-lcd-1.47-${state.side}${state.showBreadboard ? "-breadboard" : ""}.svg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        notify("Downloaded standalone SVG");
+      }
+
+      /* ======================================================================
+         8. THEME & UI STATE SYNC
+         ====================================================================== */
+
+      function getEffectiveColorScheme() {
+        const meta = document.querySelector('meta[name="color-scheme"]').content;
+        if (meta === "light" || meta === "dark") return meta;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function toggleTheme() {
+        const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const current = getEffectiveColorScheme();
+        const target = current === "dark" ? "light" : "dark";
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        try {
+          if (target === system) {
+            localStorage.removeItem("screenie-pinout-color-scheme");
+            meta.content = "light dark";
+          } else {
+            localStorage.setItem("screenie-pinout-color-scheme", target);
+            meta.content = target;
+          }
+        } catch {
+          meta.content = target;
+        }
+        renderScene();
+      }
+
+      function updateToolbarAndBanner() {
+        const isUnderside = state.side === "underside";
+        document.getElementById("btn-side-underside").setAttribute("aria-pressed", String(isUnderside));
+        document.getElementById("btn-side-top").setAttribute("aria-pressed", String(!isUnderside));
+        document.getElementById("btn-toggle-breadboard").setAttribute("aria-pressed", String(state.showBreadboard));
+        document.getElementById("btn-toggle-modules").setAttribute("aria-pressed", String(state.showModules));
+        document.getElementById("btn-toggle-free").setAttribute("aria-pressed", String(state.highlightFreeOnly));
+        document.getElementById("rot-label").textContent = `${state.rotation}°`;
+
+        const dot = document.getElementById("orientation-dot");
+        dot.className = `orientation-dot ${isUnderside ? "underside" : "topside"}`;
+        document.getElementById("orientation-text").textContent = isUnderside
+          ? "UNDERSIDE (PCB / Silkscreen)"
+          : "TOP SIDE (Screen Up / Breadboard)";
+        document.getElementById("orientation-sub").textContent = isUnderside
+          ? "Screen facing DOWN — matches photo"
+          : "Silkscreen facing DOWN — headers mirrored (Col C & H)";
+      }
+
+      function renderAll() {
+        updateToolbarAndBanner();
+        renderScene();
+        renderInspector();
+        renderTables();
+      }
+
+      /* ======================================================================
+         9. EVENT LISTENERS (SVG, PAN/ZOOM, TOOLBAR, KEYBOARD)
+         ====================================================================== */
+
+      function setSide(side) {
+        if (state.side === side) return;
+        state.side = side;
+        if (side === "top" && !state.userToggledBB) {
+          state.showBreadboard = true;
+        }
+        renderAll();
+        fitView();
+      }
+
+      document.getElementById("btn-side-underside").addEventListener("click", () => setSide("underside"));
+      document.getElementById("btn-side-top").addEventListener("click", () => setSide("top"));
+
+      document.getElementById("btn-rot-cw").addEventListener("click", () => {
+        state.rotation = (state.rotation + 90) % 360;
+        renderAll();
+        fitView();
+      });
+      document.getElementById("btn-rot-ccw").addEventListener("click", () => {
+        state.rotation = (state.rotation + 270) % 360;
+        renderAll();
+        fitView();
+      });
+
+      document.getElementById("btn-toggle-breadboard").addEventListener("click", () => {
+        state.userToggledBB = true;
+        state.showBreadboard = !state.showBreadboard;
+        renderAll();
+        fitView();
+      });
+
+      document.getElementById("btn-toggle-modules").addEventListener("click", () => {
+        state.showModules = !state.showModules;
+        renderAll();
+      });
+
+      document.getElementById("btn-toggle-free").addEventListener("click", () => {
+        state.highlightFreeOnly = !state.highlightFreeOnly;
+        renderAll();
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => zoomAt(1.25));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => zoomAt(0.8));
+      document.getElementById("btn-zoom-fit").addEventListener("click", fitView);
+      document.getElementById("btn-export-svg").addEventListener("click", downloadCurrentSvg);
+      document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+
+      // Config / C++ Dialog
+      document.getElementById("btn-open-io").addEventListener("click", () => {
+        refreshIoDialog();
+        ioDialog.showModal();
+      });
+      document.getElementById("btn-close-dialog").addEventListener("click", () => ioDialog.close());
+      document.getElementById("tab-json").addEventListener("click", () => { state.ioTab = "json"; refreshIoDialog(); });
+      document.getElementById("tab-cpp").addEventListener("click", () => { state.ioTab = "cpp"; refreshIoDialog(); });
+      document.getElementById("tab-md").addEventListener("click", () => { state.ioTab = "md"; refreshIoDialog(); });
+
+      document.getElementById("btn-copy-io").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(ioTextarea.value);
+          notify("Copied to clipboard");
+        } catch {
+          notify("Copy failed — select and press Ctrl+C");
+        }
+      });
+
+      document.getElementById("btn-apply-json").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(ioTextarea.value);
+          const next = createDefaultAssignments();
+          for (const pin of HEADER_PINS) {
+            if (parsed[pin.id] && typeof parsed[pin.id] === "object") {
+              next[pin.id] = { ...next[pin.id], ...parsed[pin.id] };
+            }
+          }
+          state.assignments = next;
+          saveAssignments();
+          renderAll();
+          ioDialog.close();
+          notify("Applied wiring JSON");
+        } catch (err) {
+          notify("Invalid JSON: " + err.message);
+        }
+      });
+
+      document.getElementById("btn-reset-defaults").addEventListener("click", () => {
+        state.assignments = createDefaultAssignments();
+        saveAssignments();
+        renderAll();
+        refreshIoDialog();
+        notify("Reset to Screenie board.hpp defaults");
+      });
+
+      // Search & Filter
+      document.getElementById("pin-search").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderTables();
+      });
+
+      document.getElementById("filter-chips").addEventListener("click", e => {
+        const btn = e.target.closest(".filter-chip");
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        renderTables();
+      });
+
+      // SVG delegation: click & hover on pins, wires, modules, peripheral cards
+      let dragMoved = false;
+      svgEl.addEventListener("click", e => {
+        if (dragMoved) return;
+        const pinEl = e.target.closest("[data-pin]");
+        if (pinEl) {
+          state.selectedType = "pin";
+          state.selectedId = pinEl.getAttribute("data-pin");
+          renderInspector();
+          renderTables();
+          applyHighlightStates();
+          return;
+        }
+        const modEl = e.target.closest("[data-module]");
+        if (modEl) {
+          state.selectedType = "module";
+          state.selectedId = modEl.getAttribute("data-module");
+          renderInspector();
+          renderTables();
+          applyHighlightStates();
+        }
+      });
+
+      svgEl.addEventListener("keydown", e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const pinEl = e.target.closest("[data-pin]");
+        if (pinEl) {
+          e.preventDefault();
+          state.selectedType = "pin";
+          state.selectedId = pinEl.getAttribute("data-pin");
+          renderInspector();
+          renderTables();
+          applyHighlightStates();
+          return;
+        }
+        const modEl = e.target.closest("[data-module]");
+        if (modEl) {
+          e.preventDefault();
+          state.selectedType = "module";
+          state.selectedId = modEl.getAttribute("data-module");
+          renderInspector();
+          renderTables();
+          applyHighlightStates();
+        }
+      });
+
+      svgEl.addEventListener("pointerover", e => {
+        const pinEl = e.target.closest("[data-pin]");
+        if (pinEl) {
+          state.hoveredId = pinEl.getAttribute("data-pin");
+          state.hoveredGroup = null;
+          applyHighlightStates();
+          return;
+        }
+        const cardEl = e.target.closest(".peripheral-card-svg");
+        if (cardEl) {
+          state.hoveredGroup = cardEl.getAttribute("data-group");
+          state.hoveredId = null;
+          applyHighlightStates();
+        }
+      });
+
+      svgEl.addEventListener("pointerout", e => {
+        const leaving = e.target.closest("[data-pin], .peripheral-card-svg");
+        if (!leaving) return;
+        if (!e.relatedTarget || !leaving.contains(e.relatedTarget)) {
+          state.hoveredId = null;
+          state.hoveredGroup = null;
+          applyHighlightStates();
+        }
+      });
+
+      // Pan & Wheel Zoom
+      let isPanning = false;
+      let panStart = { x: 0, y: 0, panX: 0, panY: 0 };
+
+      svgEl.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        isPanning = true;
+        dragMoved = false;
+        panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
+        svgEl.classList.add("panning");
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (!isPanning) return;
+        const dxPx = e.clientX - panStart.x;
+        const dyPx = e.clientY - panStart.y;
+        if (Math.hypot(dxPx, dyPx) > 4) dragMoved = true;
+        if (!dragMoved) return;
+        const vb = svgEl.viewBox.baseVal;
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        state.panX = panStart.panX - dxPx * (vb.width / rect.width);
+        state.panY = panStart.panY - dyPx * (vb.height / rect.height);
+        updateViewBox();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!isPanning) return;
+        isPanning = false;
+        svgEl.classList.remove("panning");
+        setTimeout(() => { dragMoved = false; }, 0);
+      });
+
+      svgEl.addEventListener("wheel", e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        zoomAt(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Global keyboard shortcuts (ignored while typing in inputs/textarea)
+      window.addEventListener("keydown", e => {
+        if (e.target.matches("input, textarea, select") || ioDialog.open) return;
+        if (e.key === "f" || e.key === "F") {
+          setSide(state.side === "underside" ? "top" : "underside");
+        } else if (e.key === "r" || e.key === "R") {
+          state.rotation = (state.rotation + 90) % 360;
+          renderAll();
+          fitView();
+        } else if (e.key === "b" || e.key === "B") {
+          state.userToggledBB = true;
+          state.showBreadboard = !state.showBreadboard;
+          renderAll();
+          fitView();
+        } else if (e.key === "l" || e.key === "L") {
+          state.showModules = !state.showModules;
+          renderAll();
+        } else if (e.key === "+" || e.key === "=") {
+          zoomAt(1.25);
+        } else if (e.key === "-") {
+          zoomAt(0.8);
+        } else if (e.key === "0") {
+          fitView();
+        }
+      });
+
+      // Keep SVG colors in sync with OS color-scheme changes & cross-tab storage
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderScene());
+      window.addEventListener("storage", e => {
+        if (e.key === "screenie-pinout-color-scheme") {
+          document.querySelector('meta[name="color-scheme"]').content = e.newValue ?? "light dark";
+          renderScene();
+        }
+      });
+      window.addEventListener("resize", updateViewBox);
+
+      // Toolbar roving-tabindex fallback when native focusgroup is unavailable
+      if (!("focusGroup" in HTMLElement.prototype)) {
+        const bar = document.querySelector('[role="toolbar"]');
+        const items = [...bar.querySelectorAll("button")];
+        items.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+        bar.addEventListener("focusin", ({ target }) => {
+          if (items.includes(target)) items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+        });
+        bar.addEventListener("keydown", e => {
+          const idx = items.indexOf(document.activeElement);
+          if (idx === -1) return;
+          const rtl = getComputedStyle(bar).direction === "rtl";
+          let next = null;
+          if (e.key === "ArrowRight") next = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+          else if (e.key === "ArrowLeft") next = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = items.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            items[next].focus();
+          }
+        });
+      }
+
+      // Initial render
+      renderAll();
+      fitView();
+    })();
+  </script>
+</body>
+</html>
