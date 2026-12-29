@@ -15,30 +15,32 @@ static void on_backlight_update(const HAPPY::Entities::Light& light);
 
 static constexpr const char* led_effects[] = {"Rainbow", "Breathe", "Player Turn"};
 
-constinit HAPPY::Transports::MqttDevice screenie_device({
-    .identifiers = "screenie",
-    .name = "Screenie",
-    .manufacturer = "Waveshare",
-    .model = "ESP32-C6 LCD 1.47",
-    .append_mac_chars = 4,  // Append last 4 chars of MAC to identifiers and name
-});
+HAPPY_DEFINE_DEVICE(
+    screenie_device, HAPPY::Transports::MqttDevice,
+    {
+        .identifiers = "screenie",
+        .name = "Screenie",
+        .manufacturer = "Waveshare",
+        .model = "ESP32-C6 LCD 1.47",
+        .append_mac_chars = 4,  // Append last 4 chars of MAC to identifiers and name
+    });
 
-static HAPPY::Entities::Light onboard_led(screenie_device, "status_led", "Onboard LED",
-                                          {
-                                              .supports_rgb = true,
-                                              .effect_list = led_effects,
-                                              .on_effect = on_light_effect,
-                                              .on_flash = on_light_flash,
-                                              .on_update = on_light_update,
-                                          });
+static constexpr HAPPY::Entities::Light::Config kOnboardLedConfig = {
+    .effect_list = led_effects,
+    .on_effect = on_light_effect,
+    .on_flash = on_light_flash,
+    .on_update = on_light_update,
+    .supports_rgb = true,
+};
+static HAPPY::Entities::Light onboard_led("status_led", "Onboard LED", kOnboardLedConfig);
 
-static HAPPY::Entities::Light screen_backlight(screenie_device, "screen_backlight",
-                                               "Screen Backlight",
-                                               {
-                                                   .icon = "mdi:brightness-5",
-                                                   .supports_rgb = false,
-                                                   .on_update = on_backlight_update,
-                                               });
+static constexpr HAPPY::Entities::Light::Config kScreenBacklightConfig = {
+    .icon = "mdi:brightness-5",
+    .on_update = on_backlight_update,
+    .supports_rgb = false,
+};
+static HAPPY::Entities::Light screen_backlight("screen_backlight", "Screen Backlight",
+                                               kScreenBacklightConfig);
 
 EspResult<> screenie_device_begin() {
   esp_mqtt_client_config_t mqtt_cfg = {};

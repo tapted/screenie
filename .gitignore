@@ -2,3 +2,6 @@ build
 build_sdl
 managed_components
 .ota_revision.json
+size_report.txt
+sdkconfig
+sdkconfig.old

@@ -1,7 +1,12 @@
 CompileFlags:
   CompilationDatabase: build/
+  BuiltinHeaders: QueryDriver
   Remove: [-f*, -m*]
-  Add: [-Wno-c23-extensions]
 
 InlayHints:
   ParameterNames: No
+
+Diagnostics:
+  ClangTidy:
+    # Allow dataflow checks like bugprone-unchecked-optional-access from .clang-tidy
+    FastCheckFilter: None

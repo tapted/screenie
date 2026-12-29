@@ -28,6 +28,14 @@ struct config : detail::Defaults {
   struct Buzzer : detail::Defaults::Buzzer {
     static constexpr gpio_num_t PIN_PWM = GPIO_NUM_20;  // PWM output for passive buzzer
   };
+  struct Rfid {
+    static constexpr gpio_num_t PIN_RSTPDN = GPIO_NUM_4;  // Reset/Power-Down pin for RFID module
+    static constexpr gpio_num_t PIN_IRQ = GPIO_NUM_3;     // Interrupt pin for RFID module
+  };
+  struct LedStrip {
+    static constexpr gpio_num_t PIN_DATA = GPIO_NUM_23;  // Data pin for external SK6812 RGBWW strip
+    static constexpr uint32_t NUM_LEDS = 120;            // 2m @ 60 LEDs/m
+  };
 };  // struct config
 
 }  // namespace halpp::board

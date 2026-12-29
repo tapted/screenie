@@ -48,21 +48,20 @@ static void heap_trace(bool enable) {
 static HAPPY::Entities::SystemDiagnostics* diagnostics = nullptr;
 static HAPPY::Entities::OtaController* ota_controller = nullptr;
 
-static HAPPY::Entities::Switch heap_dump_switch(
-    screenie_device, "heap_dump", "Heap Dump",
-    {
-        .icon = "mdi:memory",
-        .entity_category = "config",
-        .on_change = [](void*, const HAPPY::Entities::Switch& s) { heap_trace(s.is_on()); },
-    });
+static constexpr HAPPY::Entities::Switch::Config kHeapDumpSwitchConfig = {
+    .icon = "mdi:memory",
+    .entity_category = "config",
+    .on_change = [](void*, const HAPPY::Entities::Switch& s) { heap_trace(s.is_on()); },
+};
+static HAPPY::Entities::Switch heap_dump_switch("heap_dump", "Heap Dump", kHeapDumpSwitchConfig);
 
 static constinit MainLoopTask<void> publish_sensors_on_time_interval;
 
 void install_screenie_sensors() {
   init_screenie_hardware();
 
-  ota_controller = new HAPPY::Entities::OtaController(screenie_device, "1.0.0");
-  diagnostics = new HAPPY::Entities::SystemDiagnostics(screenie_device);
+  ota_controller = new HAPPY::Entities::OtaController("1.0.0");
+  diagnostics = new HAPPY::Entities::SystemDiagnostics();
   publish_sensors_on_time_interval.start({.name = "publish_sensors"}, nullptr,
                                          [](auto&) -> std::optional<uint32_t> {
                                            publish_screenie_sensors();
