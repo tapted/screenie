@@ -5,6 +5,7 @@
 #include "espbase/main_loop.hpp"
 #include "halpp/config.hpp"
 #include "screenie_display.hpp"
+#include "screenie_hardware.hpp"
 #include "screenie_network.hpp"
 #include "screenie_sensors.hpp"
 
@@ -16,7 +17,15 @@ extern "C" void app_main(void) {
   check_crash_loop();
   system_diagnostic_free_iram_at_boot = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   initialize_network_logger(4096, false);
-  delayed_pm_enable({.pin_boot = halpp::config::System::PIN_BOOT});
+  delayed_pm_enable({
+      .pin_boot = halpp::config::System::PIN_BOOT,
+      .on_mode_changed =
+          [](PmMode mode) {
+            if (mode != PmMode::BootWindow) {
+              main_loop.push_func([](void*) { register_boot_button_handler(); });
+            }
+          },
+  });
   start_ota_rollback_watchdog(2);
 
   init_screenie_display();

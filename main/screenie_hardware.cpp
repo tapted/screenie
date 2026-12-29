@@ -1,5 +1,7 @@
 #include "screenie_hardware.hpp"
 
+#include <array>
+#include <cstdio>
 #include <vector>
 
 #include "espbase/main_loop.hpp"
@@ -8,9 +10,11 @@
 #include "halpp/buzzer/beeps.hpp"
 #include "halpp/buzzer/passive.hpp"
 #include "halpp/config.hpp"
+#include "halpp/gpio/debounced_input.hpp"
 #include "halpp/led_strip/led_effects.hpp"
 #include "halpp/led_strip/led_strip.hpp"
 #include "halpp/rfid/pn532.hpp"
+#include "screenie_display.hpp"
 
 static std::vector<uint8_t> last_uid;
 static int64_t last_scan_time_us = 0;
@@ -19,6 +23,63 @@ constexpr int64_t DEBOUNCE_TIMEOUT_US = 3000000;  // 3 seconds
 static halpp::LedStrip external_strip;
 static constinit halpp::LedAnimator external_animator(external_strip, /*brightness=*/32);
 static constinit MainLoopTask<void> led_effect_cycler;
+static halpp::gpio::DebouncedInput boot_button(halpp::config::System::PIN_BOOT);
+
+static constexpr uint32_t kWhiteTestLedCount = 90;
+static constexpr std::array<uint8_t, 10> kWhiteTestLevels = {
+    25, 50, 75, 100, 125, 150, 175, 200, 225, 255,
+};
+static bool in_white_test_mode = false;
+static size_t white_test_step = 0;
+
+static void apply_white_brightness_test() {
+  if (!external_strip) return;
+
+  const uint8_t level = kWhiteTestLevels[white_test_step];
+  const uint32_t total = external_strip.max_leds();
+  const uint32_t lit = std::min(kWhiteTestLedCount, total);
+
+  for (uint32_t i = 0; i < total; ++i) {
+    external_strip.set_pixel_rgbw(i, 0, 0, 0, i < lit ? level : 0);
+  }
+  external_strip.refresh();
+
+  uint32_t pct = (static_cast<uint32_t>(level) * 100 + 127) / 255;
+  char status[48];
+  std::snprintf(status, sizeof(status), "%lu LEDs W: %u/255 (%lu%%)",
+                static_cast<unsigned long>(lit), level, static_cast<unsigned long>(pct));
+  ESP_LOGI("screenie_hardware", "White test: %s", status);
+  set_display_footer(status);
+}
+
+static void on_boot_button_pressed() {
+  if (!in_white_test_mode) {
+    in_white_test_mode = true;
+    white_test_step = 0;
+    led_effect_cycler.politely_request_stop();
+    external_animator.stop(/*clear_strip=*/false);
+  } else {
+    white_test_step = (white_test_step + 1) % kWhiteTestLevels.size();
+  }
+  apply_white_brightness_test();
+}
+
+void register_boot_button_handler() {
+  boot_button
+      .begin({
+          .debounce_ms = 50,
+          .intr_type = GPIO_INTR_ANYEDGE,
+          .pull_mode = GPIO_PULLUP_ONLY,
+          .on_changed =
+              [](bool level, void*) {
+                // Active-low BOOT button: trigger on press (falling edge settled low).
+                if (!level) {
+                  main_loop.push_func([](void*) { on_boot_button_pressed(); });
+                }
+              },
+      })
+      .log_error("screenie_hardware", "Failed to register boot button handler");
+}
 
 static void start_led_strip_test() {
   auto result = halpp::LedStrip::create_rmt({
@@ -47,6 +108,9 @@ static void start_led_strip_test() {
                             static size_t index = 0;
                             const halpp::LedEffect* fx = kPreviewEffects[index];
                             ESP_LOGI("screenie_hardware", "Playing LED effect: %s", fx->name);
+                            char status[48];
+                            std::snprintf(status, sizeof(status), "FX: %s", fx->name);
+                            set_display_footer(status);
                             external_animator.play(*fx);
                             index = (index + 1) % kPreviewEffects.size();
                             return 10000;

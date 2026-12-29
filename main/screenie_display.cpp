@@ -1,9 +1,13 @@
 #include "screenie_display.hpp"
 
+#include <algorithm>
+#include <cstring>
+
 #include "espbase/boot/ota_rollback_watchdog.hpp"
 #include "espbase/esp_task.hpp"
 #include "halpp/config.hpp"
 #include "halpp/display/display.hpp"
+#include "happy/device.hpp"
 #include "happy/entities/system_diagnostics.hpp"
 #include "happy/entities/text.hpp"
 #include "lvly/container.h"
@@ -18,6 +22,8 @@ static lvly::Label motd_label;
 static lvly::Label temperature_label;
 static lvly::Label humidity_label;
 static lvly::Label footer_label;
+static char footer_buf[64] = "Starting...";
+static HAPPY::Device::Observer offline_state_observer;
 
 static void update_motd(const HAPPY::Entities::Text& entity) {
   ESP_LOGI(TAG, "Updating MOTD to: %.*s", static_cast<int>(entity.get_value().length()),
@@ -32,10 +38,12 @@ static void show_screenie_test_label() {
   halpp::Display::Guard lock;
 
   // 1. Main full-screen vertical container (Column)
-  auto main_cont = lvly::Container::column(lvly::Screen::active(), {
-      .main = lvly::FlexAlign::SpaceAround,
-      .row_gap = 0,
-  }).size(DISPLAY_WIDTH, DISPLAY_HEIGHT);
+  auto main_cont = lvly::Container::column(lvly::Screen::active(),
+                                           {
+                                               .main = lvly::FlexAlign::SpaceAround,
+                                               .row_gap = 0,
+                                           })
+                       .size(DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
   // 2. MOTD label (Line 1)
   motd_label.emplace(main_cont)
@@ -54,7 +62,7 @@ static void show_screenie_test_label() {
 
   // 6. Footer label (Line 3)
   footer_label.emplace(main_cont)
-      .text_static("Footer text here")
+      .text_str(footer_buf)
       .width(DISPLAY_WIDTH)
       .long_mode(LV_LABEL_LONG_SCROLL_CIRCULAR);
 
@@ -63,6 +71,9 @@ static void show_screenie_test_label() {
     halpp::Display::Guard lock;
     temperature_label.text_fmt("%.*s°C", static_cast<int>(value.size()), value.data());
   };
+  // Register a lightweight observer so MqttDevice::pump_queue() drains FLAG_STATE (and fires
+  // on_core_temperature_change) even while MQTT is offline.
+  HAPPY::device().add_observer(&offline_state_observer);
 }
 
 void init_screenie_display() {
@@ -91,7 +102,10 @@ void set_display_humidity(std::string_view hum_str) {
 
 void set_display_footer(std::string_view footer_str) {
   halpp::Display::Guard lock;
+  size_t len = std::min(footer_str.size(), sizeof(footer_buf) - 1);
+  std::memcpy(footer_buf, footer_str.data(), len);
+  footer_buf[len] = '\0';
   if (footer_label) {
-    footer_label.text_fmt("%.*s", static_cast<int>(footer_str.size()), footer_str.data());
+    footer_label.text_str(footer_buf);
   }
 }
