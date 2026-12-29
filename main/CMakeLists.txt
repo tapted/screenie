@@ -24,6 +24,6 @@ set(PROJECT_INCLUDE_DIRS
 idf_component_register(
     SRCS ${PROJECT_SOURCES}
     INCLUDE_DIRS "." ${PROJECT_INCLUDE_DIRS}
-    REQUIRES espbase happy led_strip esp_hw_support esp_driver_ledc esp_netif esp_wifi esp_lcd esp_https_ota esp_driver_tsens wpa_supplicant esp_driver_i2s)
+    REQUIRES espbase happy lvly led_strip esp_hw_support esp_driver_ledc esp_netif esp_wifi esp_lcd esp_https_ota esp_driver_tsens wpa_supplicant esp_driver_i2s)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -W -Wextra -Wunused -fno-use-cxa-atexit)

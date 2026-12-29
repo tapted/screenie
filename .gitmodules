@@ -7,3 +7,6 @@
 [submodule "deps/happy"]
 	path = deps/happy
 	url = https://github.com/tapted/happy.git
+[submodule "deps/lvly"]
+	path = deps/lvly
+	url = https://github.com/tapted/lvly.git

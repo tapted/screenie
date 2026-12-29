@@ -684,7 +684,8 @@
       gap: 3px;
     }
 
-    .field label {
+    .field label,
+    .field .field-label {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-secondary);
@@ -705,13 +706,13 @@
     .swatch-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       margin-top: 2px;
     }
 
     .swatch-btn {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 2px solid var(--border);
       cursor: pointer;
@@ -1626,7 +1627,7 @@
         const wide = state.showBreadboard ? 1280 : 1040;
         const tall = state.showBreadboard ? 580 : 510;
         if (state.rotation === 90 || state.rotation === 270) {
-          return { w: tall + 140, h: wide - 80 };
+          return { w: tall + 160, h: wide + 200 };
         }
         return { w: wide, h: tall };
       }
@@ -1729,6 +1730,7 @@
         // 5) Pinout Callout Tags OR Breadboard Jumper Wires + Peripheral Cards
         if (state.showBreadboard) {
           rotGroup.appendChild(renderBreadboardWiring(isDark, uiInk, uiSub, cardFill, cardStroke));
+          rotGroup.appendChild(renderBreadboardRowBadges(isDark));
         } else {
           rotGroup.appendChild(renderPinCallouts(isDark, uiInk, uiSub, cardFill, cardStroke));
         }
@@ -1819,16 +1821,6 @@
         const railCols = [-221.4, -196.0, 196.0, 221.4];
         for (let row = 1; row <= 15; row++) {
           const y = -177.8 + (row - 1) * PITCH;
-          const isPinRow = row >= 3 && row <= 11;
-
-          // Row number labels
-          for (const rx of [-161, 161]) {
-            g.appendChild(svgNode("text", {
-              x: rx, y: y + 3.5, "text-anchor": "middle",
-              fill: isPinRow ? "#0f172a" : "#64748b",
-              "font-size": 9.5, "font-weight": isPinRow ? 700 : 500, "font-family": "var(--font-mono)",
-            }, String(row)));
-          }
 
           // Main tie-point holes
           for (const c of cols) {
@@ -1851,6 +1843,32 @@
           }
         }
 
+        return g;
+      }
+
+      function renderBreadboardRowBadges(isDark) {
+        const g = svgNode("g", { id: "breadboard-row-badges", "pointer-events": "none" });
+        const bbBg = isDark ? "#d8dee6" : "#f4f2ec";
+        for (let row = 1; row <= 15; row++) {
+          const y = -177.8 + (row - 1) * PITCH;
+          const isPinRow = row >= 3 && row <= 11;
+          for (const rx of [-162, 162]) {
+            const bg = svgNode("rect", {
+              x: rx - 9.5, y: y - 6.5, width: 19, height: 13, rx: 3,
+              fill: bbBg, "fill-opacity": 0.94,
+            });
+            const txt = svgNode("text", {
+              x: rx, y: y + 3.4, "text-anchor": "middle",
+              fill: isPinRow ? "#0f172a" : "#64748b",
+              "font-size": 9.5, "font-weight": isPinRow ? 700 : 500, "font-family": "var(--font-mono)",
+            }, String(row));
+            if (state.rotation === 180) {
+              txt.setAttribute("transform", `rotate(180 ${rx} ${y})`);
+            }
+            g.appendChild(bg);
+            g.appendChild(txt);
+          }
+        }
         return g;
       }
 
@@ -2720,8 +2738,8 @@
               <input type="text" id="inp-note" value="${escapeHtml(assign.note)}" placeholder="Optional pull-up, voltage, address…">
             </div>
             <div class="field">
-              <label>Jumper Wire Color</label>
-              <div class="swatch-row" role="group" aria-label="Jumper wire color">
+              <span class="field-label" id="wire-color-lbl">Jumper Wire Color</span>
+              <div class="swatch-row" role="group" aria-labelledby="wire-color-lbl">
                 ${WIRE_PALETTE.map(w => `
                   <button type="button" class="swatch-btn" data-color="${w.hex}"
                     style="--swatch-color: ${w.hex};"

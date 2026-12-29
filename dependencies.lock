@@ -67,8 +67,9 @@ dependencies:
 direct_dependencies:
 - espressif/led_strip
 - espressif/mqtt
+- idf
 - lvgl/lvgl
 - stack_json
-manifest_hash: d86becfcbf215caaa868b5f16524c7c49ec926ab114797731014ffcac48e1944
+manifest_hash: c83d2dd59c7899fb7b68b83ef559f796ce117ee8132d55885a9202904413b0aa
 target: esp32c6
 version: 3.0.0
