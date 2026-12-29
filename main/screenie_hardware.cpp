@@ -1,7 +1,6 @@
 #include "screenie_hardware.hpp"
 
 #include <array>
-#include <cstdio>
 #include <vector>
 
 #include "espbase/main_loop.hpp"
@@ -25,7 +24,7 @@ static constinit halpp::LedAnimator external_animator(external_strip, /*brightne
 static constinit MainLoopTask<void> led_effect_cycler;
 static halpp::gpio::DebouncedInput boot_button(halpp::config::System::PIN_BOOT);
 
-static constexpr uint32_t kWhiteTestLedCount = 90;
+static constexpr uint32_t kWhiteTestLedCount = 120;
 static constexpr std::array<uint8_t, 10> kWhiteTestLevels = {
     25, 50, 75, 100, 125, 150, 175, 200, 225, 255,
 };
@@ -45,11 +44,15 @@ static void apply_white_brightness_test() {
   external_strip.refresh();
 
   uint32_t pct = (static_cast<uint32_t>(level) * 100 + 127) / 255;
-  char status[48];
-  std::snprintf(status, sizeof(status), "%lu LEDs W: %u/255 (%lu%%)",
-                static_cast<unsigned long>(lit), level, static_cast<unsigned long>(pct));
-  ESP_LOGI("screenie_hardware", "White test: %s", status);
-  set_display_footer(status);
+  ESP_LOGI("screenie_hardware", "White test: %lu LEDs W: %u/255 (%lu%%)",
+           static_cast<unsigned long>(lit), level, static_cast<unsigned long>(pct));
+  set_display_led_status({
+      .is_white_test = true,
+      .label = "Warm White Test",
+      .active_leds = lit,
+      .total_leds = total,
+      .brightness = level,
+  });
 }
 
 static void on_boot_button_pressed() {
@@ -108,10 +111,14 @@ static void start_led_strip_test() {
                             static size_t index = 0;
                             const halpp::LedEffect* fx = kPreviewEffects[index];
                             ESP_LOGI("screenie_hardware", "Playing LED effect: %s", fx->name);
-                            char status[48];
-                            std::snprintf(status, sizeof(status), "FX: %s", fx->name);
-                            set_display_footer(status);
                             external_animator.play(*fx);
+                            set_display_led_status({
+                                .is_white_test = false,
+                                .label = fx->name,
+                                .active_leds = external_strip.max_leds(),
+                                .total_leds = external_strip.max_leds(),
+                                .brightness = external_animator.brightness(),
+                            });
                             index = (index + 1) % kPreviewEffects.size();
                             return 10000;
                           });

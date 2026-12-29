@@ -21,9 +21,15 @@ extern "C" void app_main(void) {
       .pin_boot = halpp::config::System::PIN_BOOT,
       .on_mode_changed =
           [](PmMode mode) {
-            if (mode != PmMode::BootWindow) {
-              main_loop.push_func([](void*) { register_boot_button_handler(); });
-            }
+            main_loop.push_func(
+                [](void* arg) {
+                  auto m = static_cast<PmMode>(reinterpret_cast<uintptr_t>(arg));
+                  set_display_pm_mode(m);
+                  if (m != PmMode::BootWindow) {
+                    register_boot_button_handler();
+                  }
+                },
+                reinterpret_cast<void*>(static_cast<uintptr_t>(mode)));
           },
   });
   start_ota_rollback_watchdog(2);
